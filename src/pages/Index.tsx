@@ -24,7 +24,7 @@ const Index = () => {
     const initEventbrite = () => {
       const ebWidgets = (window as any).EBWidgets;
       if (ebWidgets) {
-        const eventId = '1148172267059'; // À remplacer par votre ID Eventbrite réel
+        const eventId = '123456789012';
         ebWidgets.createWidget({
           widgetType: 'checkout',
           eventId: eventId,
