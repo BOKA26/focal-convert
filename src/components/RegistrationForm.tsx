@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 interface RegistrationFormProps {
   onSuccess?: () => void;
@@ -34,15 +35,18 @@ export const RegistrationForm = ({ onSuccess, variant = "footer" }: Registration
 
     setIsSubmitting(true);
 
-    // Simulate API call
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      
-      console.log("Form submitted:", {
-        ...formData,
-        timestamp: new Date().toISOString(),
-        utm: window.location.search,
-      });
+      const { error } = await supabase
+        .from('registrations')
+        .insert({
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          consent: formData.consent,
+          utm_params: window.location.search,
+        });
+
+      if (error) throw error;
 
       toast({
         title: "Inscription réussie ! 🎉",
@@ -52,6 +56,7 @@ export const RegistrationForm = ({ onSuccess, variant = "footer" }: Registration
       setFormData({ name: "", email: "", phone: "", consent: false });
       onSuccess?.();
     } catch (error) {
+      console.error('Registration error:', error);
       toast({
         title: "Erreur",
         description: "Une erreur est survenue. Réessayez.",
