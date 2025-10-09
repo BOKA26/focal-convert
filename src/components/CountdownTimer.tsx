@@ -39,8 +39,8 @@ export const CountdownTimer = ({ targetDate }: { targetDate: string }) => {
 
   if (isExpired) {
     return (
-      <div className="bg-muted border-2 border-destructive rounded-lg p-6 text-center">
-        <p className="text-2xl font-bold text-destructive">Offre clôturée</p>
+      <div className="bg-card border border-border rounded-lg p-6 text-center">
+        <p className="text-2xl font-bold text-foreground">Offre clôturée</p>
         <p className="text-sm text-muted-foreground mt-2">Les inscriptions sont fermées</p>
       </div>
     );
@@ -56,15 +56,15 @@ export const CountdownTimer = ({ targetDate }: { targetDate: string }) => {
   ];
 
   return (
-    <div className="bg-gradient-to-r from-accent/20 to-secondary/20 border-2 border-accent rounded-lg p-6">
-      <p className="text-center text-sm font-semibold text-secondary mb-4 uppercase tracking-wide">
+    <div className="bg-card border border-border rounded-lg p-6">
+      <p className="text-center text-sm font-medium text-muted-foreground mb-4 uppercase tracking-wide">
         ⏰ Se termine dans
       </p>
       <div className="flex justify-center gap-3 md:gap-6">
         {timeUnits.map((unit, index) => (
           <div key={index} className="flex flex-col items-center">
-            <div className="bg-card border border-primary/30 rounded-lg w-16 h-16 md:w-20 md:h-20 flex items-center justify-center shadow-glow">
-              <span className="text-2xl md:text-4xl font-bold text-primary">
+            <div className="bg-background border border-border rounded-lg w-16 h-16 md:w-20 md:h-20 flex items-center justify-center">
+              <span className="text-2xl md:text-4xl font-bold text-foreground">
                 {String(unit.value).padStart(2, "0")}
               </span>
             </div>

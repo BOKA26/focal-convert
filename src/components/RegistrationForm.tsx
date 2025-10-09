@@ -130,9 +130,9 @@ export const RegistrationForm = ({ onSuccess, variant = "footer" }: Registration
       <Button
         type="submit"
         disabled={isSubmitting}
-        className={`w-full font-bold text-lg ${
+        className={`w-full font-medium ${
           isCompact ? "py-6" : "py-7"
-        } bg-gradient-to-r from-accent to-accent/90 hover:shadow-urgent transition-all duration-300 hover:scale-[1.02]`}
+        } bg-secondary text-secondary-foreground hover:bg-secondary/90 transition-all duration-300`}
       >
         {isSubmitting ? "Inscription en cours..." : "Je m'inscris"}
       </Button>

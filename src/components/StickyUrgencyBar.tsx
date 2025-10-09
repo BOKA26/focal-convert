@@ -54,11 +54,11 @@ export const StickyUrgencyBar = ({ targetDate }: { targetDate: string }) => {
   if (!timeLeft || !isVisible) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 bg-gradient-to-r from-accent to-destructive text-white shadow-urgent animate-in slide-in-from-bottom">
+    <div className="fixed bottom-0 left-0 right-0 z-50 bg-card border-t border-border shadow-lg animate-in slide-in-from-bottom">
       <div className="container mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="font-bold text-sm md:text-base">⏰ Se termine dans</span>
-          <span className="font-mono text-lg md:text-xl font-bold">
+          <span className="font-medium text-sm md:text-base text-foreground">⏰ Se termine dans</span>
+          <span className="font-mono text-lg md:text-xl font-bold text-foreground">
             {String(timeLeft.hours).padStart(2, "0")}:
             {String(timeLeft.minutes).padStart(2, "0")}:
             {String(timeLeft.seconds).padStart(2, "0")}
@@ -69,7 +69,7 @@ export const StickyUrgencyBar = ({ targetDate }: { targetDate: string }) => {
           <Button
             onClick={scrollToForm}
             size="sm"
-            className="bg-white text-accent font-bold hover:bg-white/90"
+            className="bg-secondary text-secondary-foreground font-medium hover:bg-secondary/90"
           >
             Je m'inscris
           </Button>
@@ -77,7 +77,7 @@ export const StickyUrgencyBar = ({ targetDate }: { targetDate: string }) => {
             onClick={openEventbrite}
             size="sm"
             id="cta-reserver-sticky"
-            className="bg-secondary text-background font-bold hover:bg-secondary/90"
+            className="bg-muted text-foreground font-medium hover:bg-muted/80"
           >
             Je réserve ma place
           </Button>
