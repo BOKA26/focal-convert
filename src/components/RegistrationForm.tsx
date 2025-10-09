@@ -1,0 +1,145 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useToast } from "@/hooks/use-toast";
+
+interface RegistrationFormProps {
+  onSuccess?: () => void;
+  variant?: "hero" | "footer";
+}
+
+export const RegistrationForm = ({ onSuccess, variant = "footer" }: RegistrationFormProps) => {
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    consent: false,
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { toast } = useToast();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!formData.consent) {
+      toast({
+        title: "Consentement requis",
+        description: "Veuillez accepter d'être contacté(e).",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    // Simulate API call
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      
+      console.log("Form submitted:", {
+        ...formData,
+        timestamp: new Date().toISOString(),
+        utm: window.location.search,
+      });
+
+      toast({
+        title: "Inscription réussie ! 🎉",
+        description: "Vous recevrez une confirmation par email et SMS.",
+      });
+
+      setFormData({ name: "", email: "", phone: "", consent: false });
+      onSuccess?.();
+    } catch (error) {
+      toast({
+        title: "Erreur",
+        description: "Une erreur est survenue. Réessayez.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const isCompact = variant === "hero";
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4 w-full" id="registration-form">
+      <div className="space-y-4">
+        <div>
+          <Label htmlFor={`name-${variant}`} className="text-foreground font-medium">
+            Nom complet *
+          </Label>
+          <Input
+            id={`name-${variant}`}
+            type="text"
+            required
+            value={formData.name}
+            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+            placeholder="Ex: Kouassi Jean"
+            className="mt-2 bg-card border-border text-foreground"
+          />
+        </div>
+
+        <div>
+          <Label htmlFor={`email-${variant}`} className="text-foreground font-medium">
+            Email *
+          </Label>
+          <Input
+            id={`email-${variant}`}
+            type="email"
+            required
+            value={formData.email}
+            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+            placeholder="exemple@email.com"
+            className="mt-2 bg-card border-border text-foreground"
+          />
+        </div>
+
+        <div>
+          <Label htmlFor={`phone-${variant}`} className="text-foreground font-medium">
+            Téléphone *
+          </Label>
+          <Input
+            id={`phone-${variant}`}
+            type="tel"
+            required
+            value={formData.phone}
+            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+            placeholder="+225 07 07 88 90 08"
+            className="mt-2 bg-card border-border text-foreground"
+          />
+        </div>
+
+        <div className="flex items-start space-x-2">
+          <Checkbox
+            id={`consent-${variant}`}
+            checked={formData.consent}
+            onCheckedChange={(checked) => setFormData({ ...formData, consent: checked as boolean })}
+          />
+          <Label
+            htmlFor={`consent-${variant}`}
+            className="text-sm text-muted-foreground leading-tight cursor-pointer"
+          >
+            J'accepte d'être contacté·e par email/SMS concernant ma réservation.
+          </Label>
+        </div>
+      </div>
+
+      <Button
+        type="submit"
+        disabled={isSubmitting}
+        className={`w-full font-bold text-lg ${
+          isCompact ? "py-6" : "py-7"
+        } bg-gradient-to-r from-accent to-accent/90 hover:shadow-urgent transition-all duration-300 hover:scale-[1.02]`}
+      >
+        {isSubmitting ? "Inscription en cours..." : "Je m'inscris"}
+      </Button>
+
+      <p className="text-xs text-center text-muted-foreground">
+        Sans spam. Annulation en un clic.
+      </p>
+    </form>
+  );
+};

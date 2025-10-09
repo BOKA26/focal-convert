@@ -1,0 +1,88 @@
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+
+interface TimeLeft {
+  hours: number;
+  minutes: number;
+  seconds: number;
+}
+
+export const StickyUrgencyBar = ({ targetDate }: { targetDate: string }) => {
+  const [timeLeft, setTimeLeft] = useState<TimeLeft | null>(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const calculateTimeLeft = () => {
+      const difference = new Date(targetDate).getTime() - new Date().getTime();
+      
+      if (difference <= 0) return null;
+
+      return {
+        hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+        minutes: Math.floor((difference / 1000 / 60) % 60),
+        seconds: Math.floor((difference / 1000) % 60),
+      };
+    };
+
+    const timer = setInterval(() => {
+      setTimeLeft(calculateTimeLeft());
+    }, 1000);
+
+    setTimeLeft(calculateTimeLeft());
+
+    const handleScroll = () => {
+      setIsVisible(window.scrollY > 600);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [targetDate]);
+
+  const scrollToForm = () => {
+    document.getElementById("registration-form")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const openEventbrite = () => {
+    console.log("Opening Eventbrite checkout");
+    // Eventbrite widget trigger will be handled here
+  };
+
+  if (!timeLeft || !isVisible) return null;
+
+  return (
+    <div className="fixed bottom-0 left-0 right-0 z-50 bg-gradient-to-r from-accent to-destructive text-white shadow-urgent animate-in slide-in-from-bottom">
+      <div className="container mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="font-bold text-sm md:text-base">⏰ Se termine dans</span>
+          <span className="font-mono text-lg md:text-xl font-bold">
+            {String(timeLeft.hours).padStart(2, "0")}:
+            {String(timeLeft.minutes).padStart(2, "0")}:
+            {String(timeLeft.seconds).padStart(2, "0")}
+          </span>
+        </div>
+        
+        <div className="flex gap-2">
+          <Button
+            onClick={scrollToForm}
+            size="sm"
+            className="bg-white text-accent font-bold hover:bg-white/90"
+          >
+            Je m'inscris
+          </Button>
+          <Button
+            onClick={openEventbrite}
+            size="sm"
+            id="cta-reserver-sticky"
+            className="bg-secondary text-background font-bold hover:bg-secondary/90"
+          >
+            Je réserve ma place
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+};
