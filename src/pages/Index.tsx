@@ -1,275 +1,96 @@
-import { CheckCircle2, Shield, Zap, Phone } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { CountdownTimer } from "@/components/CountdownTimer";
-import { RegistrationForm } from "@/components/RegistrationForm";
-import { ImageGallery } from "@/components/ImageGallery";
-import { StickyUrgencyBar } from "@/components/StickyUrgencyBar";
-
-import heroImage from "@/assets/hero-image.jpg";
-import gallery1 from "@/assets/gallery-1.jpg";
-import gallery2 from "@/assets/gallery-2.jpg";
-import gallery3 from "@/assets/gallery-3.jpg";
-import gallery4 from "@/assets/gallery-4.jpg";
-import gallery5 from "@/assets/gallery-5.jpg";
-import gallery6 from "@/assets/gallery-6.jpg";
-import gallery7 from "@/assets/gallery-7.jpg";
+import { supabase } from "@/integrations/supabase/client";
 
 const Index = () => {
   const eventDate = "2025-10-18T20:00:00Z";
-  const galleryImages = [gallery1, gallery2, gallery3, gallery4, gallery5, gallery6, gallery7];
+  const [ticketsLeft, setTicketsLeft] = useState<number | null>(null);
+
+  useEffect(() => {
+    const fetchTicketsLeft = async () => {
+      try {
+        const { data, error } = await supabase.functions.invoke('tickets-left');
+        if (!error && data?.left !== undefined) {
+          setTicketsLeft(data.left);
+        }
+      } catch (e) {
+        console.error('Error fetching tickets:', e);
+      }
+    };
+
+    fetchTicketsLeft();
+    
+    // Initialize Eventbrite widget
+    const initEventbrite = () => {
+      const ebWidgets = (window as any).EBWidgets;
+      if (ebWidgets) {
+        const eventId = '1148172267059'; // À remplacer par votre ID Eventbrite réel
+        ebWidgets.createWidget({
+          widgetType: 'checkout',
+          eventId: eventId,
+          modal: true,
+          modalTriggerElementId: 'cta-reserver',
+          onOrderComplete: () => {
+            console.log('Commande Eventbrite finalisée');
+            alert('Merci ! Votre réservation est confirmée. Un email vous a été envoyé.');
+          }
+        });
+      }
+    };
+
+    // Try to initialize immediately or wait for script to load
+    if ((window as any).EBWidgets) {
+      initEventbrite();
+    } else {
+      setTimeout(initEventbrite, 1000);
+    }
+  }, []);
 
   const scrollToReservation = () => {
     document.getElementById("reservation")?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const benefits = [
-    {
-      icon: <Zap className="w-8 h-8 text-muted-foreground" />,
-      title: "Accès prioritaire",
-      description: "Réservez maintenant pour garantir votre place à cet événement exclusif",
-    },
-    {
-      icon: <CheckCircle2 className="w-8 h-8 text-muted-foreground" />,
-      title: "Confirmation instantanée",
-      description: "Recevez votre confirmation par SMS et Email immédiatement",
-    },
-    {
-      icon: <Shield className="w-8 h-8 text-muted-foreground" />,
-      title: "Bonus premiers inscrits",
-      description: "Les 50 premiers bénéficient d'avantages exclusifs",
-    },
-  ];
-
-  const testimonials = [
-    {
-      text: "Hyper simple, j'ai réservé en 1 minute.",
-      author: "Aïcha K.",
-      location: "Abidjan",
-    },
-    {
-      text: "Hâte d'y être, l'offre vaut le coup.",
-      author: "Serge D.",
-      location: "Yopougon",
-    },
-  ];
-
   return (
     <main className="min-h-screen bg-background text-foreground">
-      <StickyUrgencyBar targetDate={eventDate} />
-
-      {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-        <div
-          className="absolute inset-0 z-0"
-          style={{
-            backgroundImage: `linear-gradient(to bottom, rgba(11, 11, 15, 0.7), rgba(11, 11, 15, 0.9)), url(${heroImage})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        />
-        
-        <div className="container mx-auto px-4 py-20 relative z-10">
-          <div className="max-w-4xl mx-auto text-center space-y-8">
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold leading-tight">
-              <span className="text-foreground">
-                Réserve ta place maintenant
-              </span>
-              <br />
-              <span className="text-muted-foreground">— offre limitée</span>
+      {/* Hero Section - Conversion-focused */}
+      <section className="relative min-h-screen flex items-center justify-center">
+        <div className="container mx-auto px-4 py-16 relative z-10 max-w-4xl">
+          <div className="text-center space-y-6">
+            <h1 className="text-4xl md:text-6xl font-bold leading-tight">
+              Réserve ta place maintenant — offre limitée
             </h1>
 
-            <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto">
-              Événement exclusif — démarre le <span className="text-foreground font-medium">18 octobre 2025 à 20h</span>
-              <br />
-              Places limitées • Prix : <span className="text-foreground font-medium">25 000 FCFA</span>
+            <p className="text-lg md:text-xl opacity-90 max-w-2xl mx-auto">
+              Événement exclusif — 18 octobre 2025 à 20h. Prix : 25 000 FCFA.
             </p>
 
-            <div className="max-w-lg mx-auto">
-              <CountdownTimer targetDate={eventDate} />
-            </div>
+            <Button
+              id="cta-reserver"
+              size="lg"
+              className="text-lg px-10 py-7 bg-primary text-primary-foreground hover:bg-accent transition-all duration-300 font-bold shadow-glow"
+              aria-label="Réserver ma place"
+            >
+              Je réserve ma place
+            </Button>
 
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <Button
-                onClick={scrollToReservation}
-                size="lg"
-                className="text-lg px-8 py-7 bg-secondary text-secondary-foreground hover:bg-secondary/90 transition-all duration-300 font-medium"
-              >
-                Je réserve ma place
-              </Button>
-            </div>
+            {ticketsLeft !== null && ticketsLeft <= 50 && (
+              <p className="text-base md:text-lg font-bold text-accent animate-pulse" aria-live="polite">
+                ⚠️ Reste seulement {ticketsLeft} billets !
+              </p>
+            )}
 
-            <p className="text-sm text-muted-foreground">
-              Sans spam. Annulation en un clic.
+            <p className="text-sm opacity-75 mt-4">
+              Besoin d'aide ? WhatsApp / Appel : <a href="tel:0707889008" className="underline font-medium hover:text-primary transition-colors">07 07 88 90 08</a>
             </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Social Proof Section */}
-      <section className="py-20 bg-card/50">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <p className="text-2xl font-medium text-foreground mb-2">
-              Déjà <span className="font-bold">500+</span> personnes intéressées
-            </p>
-            <p className="text-muted-foreground">Ne manquez pas cette opportunité unique</p>
-          </div>
-
-          <ImageGallery images={galleryImages} />
-
-          <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto mt-16">
-            {testimonials.map((testimonial, index) => (
-              <Card key={index} className="p-6 bg-card border-border">
-                <p className="text-lg mb-4 italic">"{testimonial.text}"</p>
-                <p className="text-sm text-muted-foreground">
-                  — {testimonial.author}, {testimonial.location}
-                </p>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Benefits Section */}
-      <section className="py-20">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl md:text-5xl font-bold text-center mb-16">
-            Pourquoi réserver maintenant ?
-          </h2>
-
-          <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            {benefits.map((benefit, index) => (
-              <Card key={index} className="p-8 bg-card border-border hover:border-muted transition-all">
-                <div className="mb-4">{benefit.icon}</div>
-                <h3 className="text-xl font-bold mb-3">{benefit.title}</h3>
-                <p className="text-muted-foreground">{benefit.description}</p>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Reservation Section */}
-      <section id="reservation" className="py-20 bg-card/50">
-        <div className="container mx-auto px-4">
-          <div className="max-w-2xl mx-auto">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-5xl font-bold mb-4">
-                25 000 FCFA <span className="text-muted-foreground">TTC</span>
-              </h2>
-              <p className="text-xl text-muted-foreground">Réservation sécurisée • Places limitées</p>
-            </div>
-
-            <Card className="p-8 md:p-12 bg-card border border-border">
-              <RegistrationForm onSuccess={scrollToReservation} />
-              
-              <div className="mt-8 pt-8 border-t border-border">
-                <p className="text-center text-sm text-muted-foreground mb-4">
-                  Paiement sécurisé via Eventbrite • Carte bancaire • Mobile Money
-                </p>
-                <Button
-                  id="cta-reserver"
-                  className="w-full py-7 text-lg font-medium bg-secondary text-secondary-foreground hover:bg-secondary/90 transition-all duration-300"
-                  onClick={() => console.log("Eventbrite checkout opened")}
-                >
-                  Payer maintenant via Eventbrite
-                </Button>
-              </div>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* Event Details / FAQ */}
-      <section className="py-20">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl md:text-5xl font-bold text-center mb-16">
-            Détails de l'événement
-          </h2>
-
-          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            <Card className="p-8 bg-card border-border">
-              <h3 className="text-xl font-bold mb-4">📅 Quand ?</h3>
-              <p className="text-muted-foreground">
-                Samedi 18 octobre 2025<br />
-                20h00 (Africa/Abidjan)
-              </p>
-            </Card>
-
-            <Card className="p-8 bg-card border-border">
-              <h3 className="text-xl font-bold mb-4">📍 Où ?</h3>
-              <p className="text-muted-foreground">
-                Lieu exclusif à Abidjan<br />
-                (Adresse communiquée après inscription)
-              </p>
-            </Card>
-
-            <Card className="p-8 bg-card border-border">
-              <h3 className="text-xl font-bold mb-4">👥 Pour qui ?</h3>
-              <p className="text-muted-foreground">
-                Entrepreneurs, créatifs et professionnels ambitieux cherchant à développer leur réseau
-              </p>
-            </Card>
-
-            <Card className="p-8 bg-card border-border">
-              <h3 className="text-xl font-bold mb-4">🎥 Pas disponible ?</h3>
-              <p className="text-muted-foreground">
-                Replay disponible 48h pour tous les inscrits
-              </p>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* Contact & Trust */}
-      <section className="py-20 bg-card/50">
-        <div className="container mx-auto px-4">
-          <div className="max-w-3xl mx-auto text-center space-y-8">
-            <h2 className="text-3xl font-bold">Des questions ?</h2>
-            
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button
-                size="lg"
-                variant="outline"
-                className="font-medium border-border"
-                onClick={() => window.open("tel:0707889008")}
-              >
-                <Phone className="mr-2 h-5 w-5" />
-                Appeler : 07 07 88 90 08
-              </Button>
-              <Button
-                size="lg"
-                className="bg-muted hover:bg-muted/80 text-foreground font-medium"
-                onClick={() => window.open("https://wa.me/225707889008", "_blank")}
-              >
-                WhatsApp
-              </Button>
-            </div>
-
-            <div className="flex flex-wrap justify-center gap-6 pt-8 text-sm text-muted-foreground">
-              <div className="flex items-center gap-2">
-                <Shield className="h-5 w-5" />
-                <span>Paiement sécurisé</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-5 w-5" />
-                <span>Données protégées</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Zap className="h-5 w-5" />
-                <span>Support réactif</span>
-              </div>
-            </div>
           </div>
         </div>
       </section>
 
       {/* Minimal Footer */}
-      <footer className="py-8 border-t border-border">
+      <footer className="py-6 border-t border-border/50">
         <div className="container mx-auto px-4">
-          <p className="text-center text-sm text-muted-foreground">
-            © 2025 • Tous droits réservés • Contact : 07 07 88 90 08
+          <p className="text-center text-xs opacity-75">
+            © 2025 • Contact : 07 07 88 90 08
           </p>
         </div>
       </footer>

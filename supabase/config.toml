@@ -1,1 +1,4 @@
 project_id = "fyqyzlkrkqtppesitwqs"
+
+[functions.tickets-left]
+verify_jwt = false

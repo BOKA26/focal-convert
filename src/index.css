@@ -8,40 +8,40 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    --background: 13 59% 8%;
-    --foreground: 60 11% 97%;
+    --background: 240 6% 4%;
+    --foreground: 0 0% 100%;
 
-    --card: 250 5% 23%;
-    --card-foreground: 60 11% 97%;
+    --card: 240 5% 8%;
+    --card-foreground: 0 0% 100%;
 
-    --popover: 250 5% 23%;
-    --popover-foreground: 60 11% 97%;
+    --popover: 240 5% 8%;
+    --popover-foreground: 0 0% 100%;
 
-    --primary: 45 91% 50%;
-    --primary-foreground: 13 59% 8%;
+    --primary: 45 95% 51%;
+    --primary-foreground: 0 0% 0%;
 
-    --secondary: 16 86% 36%;
-    --secondary-foreground: 60 11% 97%;
+    --secondary: 16 88% 52%;
+    --secondary-foreground: 0 0% 0%;
 
-    --muted: 250 5% 18%;
-    --muted-foreground: 60 8% 75%;
+    --muted: 240 5% 15%;
+    --muted-foreground: 0 0% 70%;
 
-    --accent: 21 91% 47%;
-    --accent-foreground: 60 11% 97%;
+    --accent: 16 88% 52%;
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 60% 50%;
-    --destructive-foreground: 60 11% 97%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 250 5% 30%;
-    --input: 250 5% 30%;
-    --ring: 45 91% 50%;
+    --border: 240 5% 20%;
+    --input: 240 5% 20%;
+    --ring: 45 95% 51%;
 
-    --radius: 0.5rem;
+    --radius: 0.75rem;
     
-    --gradient-hero: linear-gradient(135deg, hsl(13 59% 8%), hsl(13 40% 12%));
-    --gradient-accent: linear-gradient(90deg, hsl(45 91% 50%), hsl(21 91% 47%));
-    --shadow-glow: 0 0 50px hsl(45 91% 50% / 0.3);
-    --shadow-accent: 0 8px 32px hsl(21 91% 47% / 0.2);
+    --gradient-hero: linear-gradient(135deg, hsl(240 6% 4%), hsl(240 5% 8%));
+    --gradient-accent: linear-gradient(90deg, hsl(45 95% 51%), hsl(16 88% 52%));
+    --shadow-glow: 0 0 50px hsl(45 95% 51% / 0.3);
+    --shadow-accent: 0 8px 32px hsl(16 88% 52% / 0.2);
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
     --sidebar-background: 0 0% 98%;
