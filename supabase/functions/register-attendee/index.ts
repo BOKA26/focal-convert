@@ -29,59 +29,44 @@ const handler = async (req: Request): Promise<Response> => {
     console.log("Processing registration for:", email);
 
     // 1. Create Eventbrite order for free ticket
-    const eventbriteResponse = await fetch(
-      `https://www.eventbriteapi.com/v3/events/${eventbriteEventId}/ticket_classes/`,
-      {
-        headers: {
-          "Authorization": `Bearer ${eventbriteApiKey}`,
-          "Content-Type": "application/json",
-        },
-      }
-    );
-
-    if (!eventbriteResponse.ok) {
-      throw new Error(`Eventbrite API error: ${eventbriteResponse.statusText}`);
-    }
-
-    const ticketClasses = await eventbriteResponse.json();
-    const freeTicketClass = ticketClasses.ticket_classes?.find((tc: any) => tc.free === true);
-
-    if (!freeTicketClass) {
-      throw new Error("No free ticket class found for this event");
-    }
-
-    // Create attendee on Eventbrite
     const [firstName, ...lastNameParts] = name.split(" ");
     const lastName = lastNameParts.join(" ") || firstName;
 
-    const attendeeResponse = await fetch(
-      `https://www.eventbriteapi.com/v3/events/${eventbriteEventId}/attendees/`,
-      {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${eventbriteApiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          ticket_class_id: freeTicketClass.id,
-          profile: {
-            email,
+    let eventbriteOrderId = null;
+    
+    try {
+      // Create order with free ticket on Eventbrite
+      const orderResponse = await fetch(
+        `https://www.eventbriteapi.com/v3/orders/`,
+        {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${eventbriteApiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            event_id: eventbriteEventId,
+            email: email,
             first_name: firstName,
             last_name: lastName,
             cell_phone: phone,
-          },
-        }),
+          }),
+        }
+      );
+
+      if (orderResponse.ok) {
+        const orderData = await orderResponse.json();
+        eventbriteOrderId = orderData.id;
+        console.log("Eventbrite order created:", eventbriteOrderId);
+      } else {
+        const errorData = await orderResponse.json();
+        console.error("Eventbrite order creation failed:", errorData);
+        // Continue without Eventbrite - user still gets registered
       }
-    );
-
-    if (!attendeeResponse.ok) {
-      const errorData = await attendeeResponse.json();
-      console.error("Eventbrite attendee creation error:", errorData);
-      throw new Error(`Failed to create Eventbrite attendee: ${attendeeResponse.statusText}`);
+    } catch (ebError) {
+      console.error("Eventbrite error (continuing anyway):", ebError);
+      // Continue - we'll still save to database and send email
     }
-
-    const attendeeData = await attendeeResponse.json();
-    console.log("Eventbrite attendee created:", attendeeData.id);
 
     // 2. Save to database
     const supabase = createClient(
@@ -203,7 +188,7 @@ const handler = async (req: Request): Promise<Response> => {
       JSON.stringify({
         success: true,
         message: "Inscription réussie ! Vérifiez vos emails.",
-        attendee_id: attendeeData.id,
+        eventbrite_order_id: eventbriteOrderId,
       }),
       {
         status: 200,
