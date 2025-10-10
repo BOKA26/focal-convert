@@ -47,8 +47,10 @@ export const StickyUrgencyBar = ({ targetDate }: { targetDate: string }) => {
   };
 
   const openEventbrite = () => {
-    console.log("Opening Eventbrite checkout");
-    // Eventbrite widget trigger will be handled here
+    const ctaButton = document.getElementById('cta-reserver');
+    if (ctaButton) {
+      ctaButton.click();
+    }
   };
 
   if (!timeLeft || !isVisible) return null;
