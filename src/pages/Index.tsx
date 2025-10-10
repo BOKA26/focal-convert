@@ -9,6 +9,9 @@ import { Benefits } from "@/components/Benefits";
 import { Testimonials } from "@/components/Testimonials";
 import { FAQ } from "@/components/FAQ";
 import { ContactSupport } from "@/components/ContactSupport";
+import { LiveViewers } from "@/components/LiveViewers";
+import { FOMOBadges } from "@/components/FOMOBadges";
+import { SocialProof } from "@/components/SocialProof";
 import heroImage from "@/assets/hero-image.jpg";
 import gallery1 from "@/assets/gallery-1.jpg";
 import gallery2 from "@/assets/gallery-2.jpg";
@@ -85,28 +88,34 @@ const Index = () => {
               Événement exclusif — 18 octobre 2025 à 20h. Prix : 25 000 FCFA.
             </p>
 
+            <div className="flex justify-center">
+              <LiveViewers />
+            </div>
+
             <div className="max-w-md mx-auto">
               <CountdownTimer targetDate={eventDate} />
             </div>
+
+            <FOMOBadges ticketsLeft={ticketsLeft} />
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button
                 onClick={scrollToForm}
                 size="lg"
-                className="text-lg px-10 py-7 bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-300 font-bold shadow-glow"
+                className="text-lg px-10 py-7 bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-300 font-bold shadow-glow animate-pulse-glow hover:scale-105"
                 aria-label="Je m'inscris"
               >
-                Je m'inscris
+                🔥 Je m'inscris maintenant
               </Button>
               
               <Button
                 id="cta-reserver"
                 size="lg"
                 variant="outline"
-                className="text-lg px-10 py-7 border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-all duration-300 font-bold"
+                className="text-lg px-10 py-7 border-2 border-accent text-accent hover:bg-accent hover:text-accent-foreground transition-all duration-300 font-bold animate-bounce-subtle hover:scale-105"
                 aria-label="Réserver ma place"
               >
-                Je réserve ma place
+                💳 Je réserve ma place
               </Button>
             </div>
 
@@ -129,14 +138,19 @@ const Index = () => {
 
       {/* Social Proof - Gallery */}
       <section className="py-16 md:py-24 bg-card/20">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl md:text-4xl font-bold text-center mb-8">
+        <div className="container mx-auto px-4 max-w-6xl">
+          <h2 className="text-3xl md:text-4xl font-bold text-center mb-4">
             Découvrez l'expérience
           </h2>
-          <ImageGallery images={galleryImages} />
-          <p className="text-center mt-8 text-lg text-muted-foreground">
-            Déjà <span className="font-bold text-primary">{ticketsLeft !== null ? 150 - ticketsLeft : '...'}</span> personnes intéressées
+          <p className="text-center text-muted-foreground mb-12">
+            Rejoignez ceux qui ont déjà fait le choix
           </p>
+          
+          <div className="mb-12">
+            <SocialProof />
+          </div>
+
+          <ImageGallery images={galleryImages} />
         </div>
       </section>
 
