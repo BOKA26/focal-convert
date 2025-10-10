@@ -2,3 +2,6 @@ project_id = "fyqyzlkrkqtppesitwqs"
 
 [functions.tickets-left]
 verify_jwt = false
+
+[functions.register-attendee]
+verify_jwt = false

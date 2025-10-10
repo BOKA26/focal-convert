@@ -74,21 +74,21 @@ export const RegistrationForm = ({ onSuccess, variant = "footer" }: Registration
       // Sanitize UTM parameters before storing
       const safeUtmParams = sanitizeUtmParams(window.location.search);
 
-      const { error } = await supabase
-        .from('registrations')
-        .insert({
+      const { data, error } = await supabase.functions.invoke("register-attendee", {
+        body: {
           name: validationResult.data.name,
           email: validationResult.data.email,
           phone: validationResult.data.phone,
           consent: validationResult.data.consent,
           utm_params: safeUtmParams,
-        });
+        },
+      });
 
       if (error) throw error;
 
       toast({
         title: "Inscription réussie ! 🎉",
-        description: "Vous recevrez une confirmation par email et SMS.",
+        description: "Votre ticket Eventbrite et un email de confirmation vous ont été envoyés.",
       });
 
       setFormData({ name: "", email: "", phone: "", consent: false });
