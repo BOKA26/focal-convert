@@ -38,31 +38,6 @@ const Index = () => {
     };
 
     fetchTicketsLeft();
-    
-    // Initialize Eventbrite widget
-    const initEventbrite = () => {
-      const ebWidgets = (window as any).EBWidgets;
-      if (ebWidgets) {
-        const eventId = '3NWH6D4JZLQOHUTXN6UD';
-        ebWidgets.createWidget({
-          widgetType: 'checkout',
-          eventId: eventId,
-          modal: true,
-          modalTriggerElementId: 'cta-reserver',
-          onOrderComplete: () => {
-            console.log('Commande Eventbrite finalisée');
-            alert('Merci ! Votre réservation est confirmée. Un email vous a été envoyé.');
-          }
-        });
-      }
-    };
-
-    // Try to initialize immediately or wait for script to load
-    if ((window as any).EBWidgets) {
-      initEventbrite();
-    } else {
-      setTimeout(initEventbrite, 1000);
-    }
   }, []);
 
   const scrollToForm = () => {
@@ -98,26 +73,14 @@ const Index = () => {
 
             <FOMOBadges ticketsLeft={ticketsLeft} />
 
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button
-                onClick={scrollToForm}
-                size="lg"
-                className="text-lg px-10 py-7 bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-300 font-bold shadow-glow animate-pulse-glow hover:scale-105"
-                aria-label="Je m'inscris"
-              >
-                🔥 Je m'inscris maintenant
-              </Button>
-              
-              <Button
-                id="cta-reserver"
-                size="lg"
-                variant="outline"
-                className="text-lg px-10 py-7 border-2 border-accent text-accent hover:bg-accent hover:text-accent-foreground transition-all duration-300 font-bold animate-bounce-subtle hover:scale-105"
-                aria-label="Réserver ma place"
-              >
-                💳 Je réserve ma place
-              </Button>
-            </div>
+            <Button
+              onClick={scrollToForm}
+              size="lg"
+              className="text-lg px-12 py-8 bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-300 font-bold shadow-glow animate-pulse-glow hover:scale-105"
+              aria-label="Je m'inscris"
+            >
+              🔥 Je m'inscris maintenant
+            </Button>
 
             {ticketsLeft !== null && ticketsLeft <= 50 && (
               <p className="text-lg md:text-xl font-bold text-accent animate-pulse shadow-urgent" aria-live="polite">

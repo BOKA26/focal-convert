@@ -46,13 +46,6 @@ export const StickyUrgencyBar = ({ targetDate }: { targetDate: string }) => {
     document.getElementById("registration-form")?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const openEventbrite = () => {
-    const ctaButton = document.getElementById('cta-reserver');
-    if (ctaButton) {
-      ctaButton.click();
-    }
-  };
-
   if (!timeLeft || !isVisible) return null;
 
   return (
@@ -67,23 +60,13 @@ export const StickyUrgencyBar = ({ targetDate }: { targetDate: string }) => {
           </span>
         </div>
         
-        <div className="flex gap-2">
-          <Button
-            onClick={scrollToForm}
-            size="sm"
-            className="bg-secondary text-secondary-foreground font-medium hover:bg-secondary/90"
-          >
-            Je m'inscris
-          </Button>
-          <Button
-            onClick={openEventbrite}
-            size="sm"
-            id="cta-reserver-sticky"
-            className="bg-muted text-foreground font-medium hover:bg-muted/80"
-          >
-            Je réserve ma place
-          </Button>
-        </div>
+        <Button
+          onClick={scrollToForm}
+          size="lg"
+          className="bg-primary text-primary-foreground font-bold hover:bg-primary/90 px-8 py-6 text-lg animate-pulse-glow hover:scale-105 transition-all duration-300"
+        >
+          🔥 Je m'inscris maintenant
+        </Button>
       </div>
     </div>
   );
