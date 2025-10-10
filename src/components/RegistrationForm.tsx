@@ -5,11 +5,37 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { z } from "zod";
 
 interface RegistrationFormProps {
   onSuccess?: () => void;
   variant?: "hero" | "footer";
 }
+
+// Validation schema for secure input handling
+const registrationSchema = z.object({
+  name: z.string().trim().min(2, "Le nom doit contenir au moins 2 caractères").max(100, "Le nom est trop long"),
+  email: z.string().trim().email("Email invalide").max(255, "Email trop long"),
+  phone: z.string().trim().regex(/^(\+225|0)[0-9]{8,10}$/, "Format de téléphone invalide (ex: 0707889008 ou +225...)"),
+  consent: z.boolean().refine(val => val === true, "Le consentement est requis"),
+});
+
+// Sanitize UTM parameters to prevent XSS
+const sanitizeUtmParams = (search: string): string => {
+  const validUtmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+  const params = new URLSearchParams(search);
+  const safeParams: Record<string, string> = {};
+  
+  validUtmKeys.forEach(key => {
+    const value = params.get(key);
+    if (value) {
+      // Remove any HTML tags and limit length
+      safeParams[key] = value.replace(/<[^>]*>/g, '').substring(0, 100);
+    }
+  });
+  
+  return JSON.stringify(safeParams);
+};
 
 export const RegistrationForm = ({ onSuccess, variant = "footer" }: RegistrationFormProps) => {
   const [formData, setFormData] = useState({
@@ -23,27 +49,39 @@ export const RegistrationForm = ({ onSuccess, variant = "footer" }: Registration
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!formData.consent) {
-      toast({
-        title: "Consentement requis",
-        description: "Veuillez accepter d'être contacté(e).",
-        variant: "destructive",
-      });
-      return;
-    }
 
     setIsSubmitting(true);
 
     try {
+      // Validate input data with Zod schema
+      const validationResult = registrationSchema.safeParse({
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        consent: formData.consent,
+      });
+
+      if (!validationResult.success) {
+        const firstError = validationResult.error.errors[0];
+        toast({
+          title: "Données invalides",
+          description: firstError.message,
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Sanitize UTM parameters before storing
+      const safeUtmParams = sanitizeUtmParams(window.location.search);
+
       const { error } = await supabase
         .from('registrations')
         .insert({
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone,
-          consent: formData.consent,
-          utm_params: window.location.search,
+          name: validationResult.data.name,
+          email: validationResult.data.email,
+          phone: validationResult.data.phone,
+          consent: validationResult.data.consent,
+          utm_params: safeUtmParams,
         });
 
       if (error) throw error;
