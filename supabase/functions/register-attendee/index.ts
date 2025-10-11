@@ -169,7 +169,7 @@ const handler = async (req: Request): Promise<Response> => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: "Billets Événement <billets@offotechword.com>",
+        from: "Billets Événement <orso.aka28@gmail.com>",
         to: [email],
         subject: "✅ Votre inscription est confirmée !",
         html: emailHtml,
