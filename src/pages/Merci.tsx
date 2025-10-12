@@ -59,7 +59,7 @@ export default function Merci() {
 
   const handleWhatsAppContact = () => {
     const message = encodeURIComponent("Bonjour, je viens de m'inscrire à l'événement !");
-    const whatsappNumber = "2250706050403"; // Remplace par ton numéro
+    const whatsappNumber = "225564945806";
     window.open(`https://wa.me/${whatsappNumber}?text=${message}`, "_blank");
   };
 
