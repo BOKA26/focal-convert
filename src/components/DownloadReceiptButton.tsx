@@ -38,73 +38,97 @@ export const DownloadReceiptButton = ({
         format: "a4",
       });
 
-      // Colors
+      // Colors - Using gradient-like effect with amber tones
       const primaryColor = "#F59E0B"; // amber-500
-      const darkBg = "#1F2937";
-      const textDark = "#111827";
+      const lightAmber = "#FDE68A"; // amber-200
+      const darkBg = "#78350F"; // amber-900
+      const textDark = "#000000";
+      const textGray = "#6B7280";
 
-      // Header
-      pdf.setFillColor(primaryColor);
-      pdf.rect(0, 0, 210, 40, "F");
+      // Decorative header with gradient effect
+      pdf.setFillColor("#F59E0B");
+      pdf.rect(0, 0, 210, 50, "F");
       
-      pdf.setTextColor(textDark);
-      pdf.setFontSize(24);
+      // Add subtle decoration bars
+      pdf.setFillColor("#FDE68A");
+      pdf.rect(0, 0, 210, 3, "F");
+      pdf.rect(0, 47, 210, 3, "F");
+      
+      pdf.setTextColor("#000000");
+      pdf.setFontSize(28);
       pdf.setFont("helvetica", "bold");
-      pdf.text("RÉCÉPISSÉ • BILLET", 105, 18, { align: "center" });
-      pdf.text("D'INSCRIPTION", 105, 30, { align: "center" });
+      pdf.text("RÉCÉPISSÉ • BILLET", 105, 22, { align: "center" });
+      pdf.setFontSize(24);
+      pdf.text("D'INSCRIPTION", 105, 38, { align: "center" });
 
-      // Event details
-      let yPos = 55;
-      pdf.setFontSize(16);
+      // Event details section with better spacing
+      let yPos = 65;
+      pdf.setFontSize(18);
       pdf.setFont("helvetica", "bold");
       pdf.setTextColor(textDark);
       pdf.text(eventTitle, 105, yPos, { align: "center" });
 
-      yPos += 10;
+      yPos += 12;
       pdf.setFontSize(11);
       pdf.setFont("helvetica", "normal");
+      pdf.setTextColor(textGray);
       pdf.text(`📅 ${eventWhen}`, 105, yPos, { align: "center" });
       
       yPos += 7;
       pdf.text(`📍 ${eventWhere}`, 105, yPos, { align: "center" });
 
-      // Ticket Card
-      yPos += 15;
-      pdf.setDrawColor(primaryColor);
-      pdf.setLineWidth(2);
-      pdf.roundedRect(20, yPos, 170, 50, 5, 5, "S");
+      // Premium ticket card with shadow effect
+      yPos += 18;
       
-      yPos += 12;
-      pdf.setFontSize(12);
-      pdf.setTextColor(100, 100, 100);
+      // Shadow effect
+      pdf.setFillColor(220, 220, 220);
+      pdf.roundedRect(22, yPos + 2, 170, 55, 8, 8, "F");
+      
+      // Main card with gradient border
+      pdf.setFillColor(255, 255, 255);
+      pdf.roundedRect(20, yPos, 170, 55, 8, 8, "F");
+      pdf.setDrawColor("#F59E0B");
+      pdf.setLineWidth(3);
+      pdf.roundedRect(20, yPos, 170, 55, 8, 8, "S");
+      
+      yPos += 14;
+      pdf.setFontSize(11);
+      pdf.setFont("helvetica", "normal");
+      pdf.setTextColor(textGray);
       pdf.text("Votre billet", 105, yPos, { align: "center" });
 
-      yPos += 15;
-      pdf.setFontSize(32);
+      yPos += 16;
+      pdf.setFontSize(36);
       pdf.setFont("helvetica", "bold");
-      pdf.setTextColor(primaryColor);
+      pdf.setTextColor("#F59E0B");
       pdf.text(ticketCode, 105, yPos, { align: "center" });
+
+      yPos += 12;
+      pdf.setFontSize(10);
+      pdf.setFont("helvetica", "normal");
+      pdf.setTextColor(textGray);
+      pdf.text("Code à présenter à l'entrée", 105, yPos, { align: "center" });
+
+      // Participant section with icon box
+      yPos += 25;
+      
+      // Icon box background
+      pdf.setFillColor(253, 230, 138); // light amber
+      pdf.roundedRect(20, yPos - 8, 170, 28, 5, 5, "F");
+      
+      pdf.setFontSize(13);
+      pdf.setFont("helvetica", "bold");
+      pdf.setTextColor(textDark);
+      pdf.text("👤 Participant", 28, yPos);
 
       yPos += 10;
       pdf.setFontSize(10);
       pdf.setFont("helvetica", "normal");
-      pdf.setTextColor(100, 100, 100);
-      pdf.text("Code à présenter à l'entrée", 105, yPos, { align: "center" });
-
-      // Participant section
-      yPos += 20;
-      pdf.setFontSize(14);
-      pdf.setFont("helvetica", "bold");
       pdf.setTextColor(textDark);
-      pdf.text("👤 Participant", 20, yPos);
-
-      yPos += 8;
-      pdf.setFontSize(11);
-      pdf.setFont("helvetica", "normal");
-      pdf.text(`Nom : ${fullName}`, 25, yPos);
+      pdf.text(`Nom : ${fullName}`, 28, yPos);
 
       yPos += 7;
-      pdf.text(`Téléphone : ${phoneE164}`, 25, yPos);
+      pdf.text(`Téléphone : ${phoneE164}`, 28, yPos);
 
       // QR Code
       // Option check-in future: remplacer par une URL du type:
@@ -116,29 +140,51 @@ export const DownloadReceiptButton = ({
       });
 
       const qrDataUrl = await QRCode.toDataURL(qrPayload, {
-        width: 400,
-        margin: 2,
+        width: 500,
+        margin: 1,
         color: {
-          dark: textDark,
+          dark: "#000000",
           light: "#FFFFFF",
         },
       });
 
-      const qrSize = 50;
+      // QR Code with decorative frame
+      const qrSize = 55;
       const qrX = 105 - qrSize / 2;
-      yPos += 15;
+      yPos += 18;
+      
+      // QR frame
+      pdf.setDrawColor("#F59E0B");
+      pdf.setLineWidth(2);
+      pdf.roundedRect(qrX - 3, yPos - 3, qrSize + 6, qrSize + 6, 5, 5, "S");
+      
       pdf.addImage(qrDataUrl, "PNG", qrX, yPos, qrSize, qrSize);
 
-      // Replay info
-      yPos += qrSize + 10;
+      // Replay info with background
+      yPos += qrSize + 15;
+      pdf.setFillColor(253, 230, 138);
+      pdf.roundedRect(30, yPos - 6, 150, 12, 5, 5, "F");
+      
       pdf.setFontSize(10);
-      pdf.setTextColor(100, 100, 100);
+      pdf.setFont("helvetica", "bold");
+      pdf.setTextColor("#78350F");
       pdf.text(`🔗 ${replayInfo}`, 105, yPos, { align: "center" });
 
-      // Footer
-      yPos += 10;
+      // Decorative footer
+      yPos += 18;
+      pdf.setDrawColor("#F59E0B");
+      pdf.setLineWidth(0.5);
+      pdf.line(40, yPos, 170, yPos);
+      
+      yPos += 8;
       pdf.setFontSize(9);
+      pdf.setFont("helvetica", "normal");
+      pdf.setTextColor(textGray);
       pdf.text("Pour toute question, contactez le support", 105, yPos, { align: "center" });
+      
+      // Bottom decoration
+      pdf.setFillColor("#F59E0B");
+      pdf.rect(0, 287, 210, 3, "F");
 
       // Save with clean filename
       const cleanTicketCode = ticketCode.replace(/[^a-zA-Z0-9]/g, "_");
