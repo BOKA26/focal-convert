@@ -5,6 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2 } from "lucide-react";
+import { DownloadReceiptButton } from "@/components/DownloadReceiptButton";
+import { normalizePhoneCI } from "@/lib/phoneUtils";
 
 export default function Merci() {
   const [searchParams] = useSearchParams();
@@ -187,6 +189,16 @@ export default function Merci() {
             <p className="text-sm text-muted-foreground">Lieu : Abidjan</p>
             <p className="text-sm text-muted-foreground">🔗 Replay disponible 48h</p>
           </div>
+
+          <DownloadReceiptButton
+            fullName={registration.name}
+            ticketCode={registration.ticket_code}
+            phoneE164={normalizePhoneCI(registration.phone)}
+            eventTitle="Événement exclusif — Entrepreneurs CI"
+            eventWhen="Samedi 18/10/2025 — 20h (Afrique/Abidjan)"
+            eventWhere="Abidjan"
+            replayInfo="Rediffusion disponible 48h"
+          />
 
           <div className="space-y-3">
             <p className="text-sm text-center text-muted-foreground">
