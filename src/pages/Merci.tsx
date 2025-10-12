@@ -9,6 +9,7 @@ import { Loader2 } from "lucide-react";
 export default function Merci() {
   const [searchParams] = useSearchParams();
   const registrationId = searchParams.get("id");
+  const ticketCode = searchParams.get("code");
   const [registration, setRegistration] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [resending, setResending] = useState<"whatsapp" | "email" | null>(null);
@@ -21,27 +22,39 @@ export default function Merci() {
         return;
       }
 
-      const { data, error } = await supabase
-        .from("registrations")
-        .select("*")
-        .eq("id", parseInt(registrationId))
-        .single();
-
-      if (error) {
+      try {
+        if (ticketCode) {
+          const { data, error } = await supabase.functions.invoke("get-registration", {
+            body: {
+              registration_id: parseInt(registrationId),
+              ticket_code: ticketCode,
+            },
+          });
+          if (error) throw error;
+          setRegistration(data);
+        } else {
+          const { data, error } = await supabase
+            .from("registrations")
+            .select("*")
+            .eq("id", parseInt(registrationId))
+            .maybeSingle();
+          if (error) throw error;
+          if (data) setRegistration(data);
+        }
+      } catch (error) {
         console.error("Error fetching registration:", error);
         toast({
           title: "Erreur",
           description: "Impossible de charger votre inscription",
           variant: "destructive",
         });
-      } else {
-        setRegistration(data);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
 
     fetchRegistration();
-  }, [registrationId, toast]);
+  }, [registrationId, ticketCode, toast]);
 
   const handleResendWhatsApp = async () => {
     if (!registration) return;

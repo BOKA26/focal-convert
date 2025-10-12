@@ -110,8 +110,10 @@ export const RegistrationForm = ({ onSuccess, variant = "footer" }: Registration
 
       setFormData({ name: "", email: "", phone: "", consent: false });
       
-      // Redirect to thank you page with registration ID
-      if (data?.registration_id) {
+      // Redirect to thank you page with registration ID and ticket code
+      if (data?.registration_id && data?.ticket_code) {
+        navigate(`/merci?id=${data.registration_id}&code=${encodeURIComponent(data.ticket_code)}`);
+      } else if (data?.registration_id) {
         navigate(`/merci?id=${data.registration_id}`);
       }
       
