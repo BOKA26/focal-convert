@@ -14,7 +14,6 @@ export default function Merci() {
   const ticketCode = searchParams.get("code");
   const [registration, setRegistration] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [resending, setResending] = useState<"whatsapp" | "email" | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -58,64 +57,10 @@ export default function Merci() {
     fetchRegistration();
   }, [registrationId, ticketCode, toast]);
 
-  const handleResendWhatsApp = async () => {
-    if (!registration) return;
-    
-    setResending("whatsapp");
-    try {
-      const { error } = await supabase.functions.invoke("resend-ticket", {
-        body: {
-          registration_id: registration.id,
-          method: "whatsapp",
-        },
-      });
-
-      if (error) throw error;
-
-      toast({
-        title: "Billet renvoyé ✅",
-        description: "Vérifiez votre WhatsApp",
-      });
-    } catch (error) {
-      console.error("Resend WhatsApp error:", error);
-      toast({
-        title: "Erreur",
-        description: "Impossible de renvoyer sur WhatsApp",
-        variant: "destructive",
-      });
-    } finally {
-      setResending(null);
-    }
-  };
-
-  const handleResendEmail = async () => {
-    if (!registration) return;
-    
-    setResending("email");
-    try {
-      const { error } = await supabase.functions.invoke("resend-ticket", {
-        body: {
-          registration_id: registration.id,
-          method: "email",
-        },
-      });
-
-      if (error) throw error;
-
-      toast({
-        title: "Email envoyé ✅",
-        description: "Vérifiez votre boîte de réception",
-      });
-    } catch (error) {
-      console.error("Resend email error:", error);
-      toast({
-        title: "Erreur",
-        description: "Impossible de renvoyer par email",
-        variant: "destructive",
-      });
-    } finally {
-      setResending(null);
-    }
+  const handleWhatsAppContact = () => {
+    const message = encodeURIComponent("Bonjour, je viens de m'inscrire à l'événement !");
+    const whatsappNumber = "2250706050403"; // Remplace par ton numéro
+    window.open(`https://wa.me/${whatsappNumber}?text=${message}`, "_blank");
   };
 
   if (loading) {
@@ -192,34 +137,15 @@ export default function Merci() {
 
           <div className="space-y-3">
             <p className="text-xs sm:text-sm text-center text-muted-foreground">
-              Vous n'avez pas reçu votre billet ?
+              Une question ? Contacte-nous directement
             </p>
-            <div className="grid grid-cols-2 gap-2 sm:gap-3">
-              <Button
-                variant="outline"
-                onClick={handleResendWhatsApp}
-                disabled={resending !== null}
-                className="text-xs sm:text-sm px-2 sm:px-4"
-              >
-                {resending === "whatsapp" ? (
-                  <Loader2 className="h-3 w-3 sm:h-4 sm:w-4 animate-spin" />
-                ) : (
-                  "Renvoyer sur WhatsApp"
-                )}
-              </Button>
-              <Button
-                variant="outline"
-                onClick={handleResendEmail}
-                disabled={resending !== null}
-                className="text-xs sm:text-sm px-2 sm:px-4"
-              >
-                {resending === "email" ? (
-                  <Loader2 className="h-3 w-3 sm:h-4 sm:w-4 animate-spin" />
-                ) : (
-                  "Renvoyer par email"
-                )}
-              </Button>
-            </div>
+            <Button
+              variant="outline"
+              onClick={handleWhatsAppContact}
+              className="w-full text-sm sm:text-base"
+            >
+              💬 Écrire sur WhatsApp
+            </Button>
           </div>
 
           <Link to="/" className="block">
