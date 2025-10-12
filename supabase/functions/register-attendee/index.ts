@@ -4,6 +4,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.75.0";
 const resendApiKey = Deno.env.get("RESEND_API_KEY");
 const eventbriteApiKey = Deno.env.get("EVENTBRITE_API_KEY");
 const eventbriteEventId = Deno.env.get("EVENTBRITE_EVENT_ID");
+const twilioAccountSid = Deno.env.get("TWILIO_ACCOUNT_SID");
+const twilioAuthToken = Deno.env.get("TWILIO_AUTH_TOKEN");
+const twilioWhatsappFrom = Deno.env.get("TWILIO_WHATSAPP_FROM");
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -183,6 +186,54 @@ const handler = async (req: Request): Promise<Response> => {
       // Don't throw - registration is still successful
     } else {
       console.log("Confirmation email sent successfully");
+    }
+
+    // 4. Send WhatsApp message via Twilio
+    try {
+      const whatsappMessage = `🎉 *Inscription confirmée !*
+
+Bonjour ${name},
+
+Votre place est maintenant *réservée et confirmée* pour l'événement.
+
+📅 *Détails de l'événement :*
+• Date : ${eventDetails.date}
+• Horaire : ${eventDetails.time}
+• Lieu : ${eventDetails.location}
+
+🎫 *Votre ticket :*
+Vous recevrez un email d'Eventbrite avec votre billet électronique et QR code. Présentez-le à l'entrée de l'événement.
+
+💬 Besoin d'aide ? Contactez-nous au ${eventDetails.whatsapp}
+
+À très bientôt ! 🚀`;
+
+      const twilioResponse = await fetch(
+        `https://api.twilio.com/2010-04-01/Accounts/${twilioAccountSid}/Messages.json`,
+        {
+          method: "POST",
+          headers: {
+            "Authorization": `Basic ${btoa(`${twilioAccountSid}:${twilioAuthToken}`)}`,
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: new URLSearchParams({
+            From: `whatsapp:${twilioWhatsappFrom}`,
+            To: `whatsapp:${phone}`,
+            Body: whatsappMessage,
+          }).toString(),
+        }
+      );
+
+      if (!twilioResponse.ok) {
+        const twilioError = await twilioResponse.json();
+        console.error("WhatsApp error:", twilioError);
+        // Don't throw - registration is still successful
+      } else {
+        console.log("WhatsApp message sent successfully to:", phone);
+      }
+    } catch (whatsappError) {
+      console.error("WhatsApp sending error:", whatsappError);
+      // Continue - registration is still successful
     }
 
     return new Response(
