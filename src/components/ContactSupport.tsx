@@ -17,7 +17,7 @@ export const ContactSupport = () => {
               className="text-lg"
               asChild
             >
-              <a href="tel:0707889008" className="flex items-center gap-2">
+              <a href="tel:0564945806" className="flex items-center gap-2">
                 <Phone className="w-5 h-5" />
                 Appeler
               </a>
@@ -28,7 +28,7 @@ export const ContactSupport = () => {
               asChild
             >
               <a 
-                href="https://wa.me/225707889008" 
+                href="https://wa.me/225564945806" 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="flex items-center gap-2"

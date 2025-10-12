@@ -93,7 +93,7 @@ const Index = () => {
             </p>
 
             <p className="text-sm opacity-75">
-              Besoin d'aide ? WhatsApp / Appel : <a href="tel:0707889008" className="underline font-medium hover:text-primary transition-colors">07 07 88 90 08</a>
+              Besoin d'aide ? WhatsApp / Appel : <a href="tel:0564945806" className="underline font-medium hover:text-primary transition-colors">05 64 94 58 06</a>
             </p>
           </div>
         </div>
@@ -151,7 +151,7 @@ const Index = () => {
       <footer className="py-8 border-t border-border/50 bg-card/20">
         <div className="container mx-auto px-4">
           <p className="text-center text-sm opacity-75">
-            © 2025 • Prix : 25 000 FCFA • Contact : 07 07 88 90 08
+            © 2025 • Prix : 25 000 FCFA • Contact : 05 64 94 58 06
           </p>
           <p className="text-center text-xs opacity-60 mt-2">
             Paiement sécurisé via Eventbrite
