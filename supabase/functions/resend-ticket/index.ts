@@ -81,7 +81,10 @@ const handler = async (req: Request): Promise<Response> => {
         throw new Error("Erreur WhatsApp");
       }
 
+      const twilioData = await twilioResponse.json();
       console.log("WhatsApp resent to:", registration.phone);
+      console.log("Twilio Message SID:", twilioData.sid);
+      console.log("Twilio Status:", twilioData.status);
     } else if (method === "email") {
       // Resend via Email
       const emailHtml = `

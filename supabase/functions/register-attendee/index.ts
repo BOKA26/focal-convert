@@ -243,8 +243,11 @@ const handler = async (req: Request): Promise<Response> => {
         console.error("Full error details:", JSON.stringify(twilioError));
         throw new Error("WhatsApp sending failed");
       } else {
+        const twilioData = await twilioResponse.json();
         console.log("WhatsApp ticket sent successfully to:", phone);
         console.log("Ticket code:", ticketCode);
+        console.log("Twilio Message SID:", twilioData.sid);
+        console.log("Twilio Status:", twilioData.status);
       }
     } catch (whatsappError) {
       console.error("WhatsApp sending error:", whatsappError);

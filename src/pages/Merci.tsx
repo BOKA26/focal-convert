@@ -158,6 +158,16 @@ export default function Merci() {
             </p>
           </div>
 
+          <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4 space-y-2">
+            <p className="font-medium text-yellow-900 dark:text-yellow-100">⚠️ WhatsApp Sandbox Twilio</p>
+            <p className="text-sm text-yellow-800 dark:text-yellow-200">
+              Si vous ne recevez pas le message, envoyez d'abord <strong>"join &lt;code&gt;"</strong> au numéro Twilio sandbox WhatsApp pour activer la réception.
+            </p>
+            <p className="text-xs text-yellow-700 dark:text-yellow-300">
+              Le numéro sandbox est généralement : +1 415 523 8886
+            </p>
+          </div>
+
           <div className="bg-muted/50 rounded-lg p-4 space-y-2">
             <p className="font-medium">📅 Détails de l'événement</p>
             <p className="text-sm text-muted-foreground">Date : 18/10/2025 à 20h</p>
