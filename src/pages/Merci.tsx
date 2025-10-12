@@ -147,19 +147,19 @@ export default function Merci() {
   }
 
   return (
-    <div className="min-h-screen bg-background p-4 flex items-center justify-center">
+    <div className="min-h-screen bg-background p-3 sm:p-4 flex items-center justify-center">
       <Card className="max-w-lg w-full">
-        <CardHeader className="text-center">
-          <div className="text-6xl mb-4">🎉</div>
-          <CardTitle className="text-3xl">Inscription confirmée !</CardTitle>
+        <CardHeader className="text-center px-4 sm:px-6">
+          <div className="text-5xl sm:text-6xl mb-3 sm:mb-4">🎉</div>
+          <CardTitle className="text-2xl sm:text-3xl">Inscription confirmée !</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="bg-card border-2 border-dashed border-primary rounded-lg p-6 text-center">
-            <p className="text-sm text-muted-foreground mb-2">Votre billet</p>
-            <div className="text-4xl font-bold text-primary mb-2">
+        <CardContent className="space-y-5 sm:space-y-6 px-4 sm:px-6">
+          <div className="bg-card border-2 border-dashed border-primary rounded-lg p-4 sm:p-6 text-center">
+            <p className="text-xs sm:text-sm text-muted-foreground mb-2">Votre billet</p>
+            <div className="text-3xl sm:text-4xl font-bold text-primary mb-2">
               {registration.ticket_code}
             </div>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-xs sm:text-sm text-muted-foreground">
               Code à présenter à l'entrée
             </p>
           </div>
@@ -168,26 +168,16 @@ export default function Merci() {
             <p className="text-lg font-medium">
               Bonjour {registration.name} 👋
             </p>
-            <p className="text-muted-foreground">
+            <p className="text-muted-foreground text-sm sm:text-base">
               Votre billet a été envoyé sur WhatsApp au <strong>{registration.phone}</strong>
             </p>
           </div>
 
-          <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4 space-y-2">
-            <p className="font-medium text-yellow-900 dark:text-yellow-100">⚠️ WhatsApp Sandbox Twilio</p>
-            <p className="text-sm text-yellow-800 dark:text-yellow-200">
-              Si vous ne recevez pas le message, envoyez d'abord <strong>"join &lt;code&gt;"</strong> au numéro Twilio sandbox WhatsApp pour activer la réception.
-            </p>
-            <p className="text-xs text-yellow-700 dark:text-yellow-300">
-              Le numéro sandbox est généralement : +1 415 523 8886
-            </p>
-          </div>
-
-          <div className="bg-muted/50 rounded-lg p-4 space-y-2">
-            <p className="font-medium">📅 Détails de l'événement</p>
-            <p className="text-sm text-muted-foreground">Date : 18/10/2025 à 20h</p>
-            <p className="text-sm text-muted-foreground">Lieu : Abidjan</p>
-            <p className="text-sm text-muted-foreground">🔗 Replay disponible 48h</p>
+          <div className="bg-muted/50 rounded-lg p-3 sm:p-4 space-y-1.5 sm:space-y-2">
+            <p className="font-medium text-sm sm:text-base">📅 Détails de l'événement</p>
+            <p className="text-xs sm:text-sm text-muted-foreground">Date : 18/10/2025 à 20h</p>
+            <p className="text-xs sm:text-sm text-muted-foreground">Lieu : Abidjan</p>
+            <p className="text-xs sm:text-sm text-muted-foreground">🔗 Replay disponible 48h</p>
           </div>
 
           <DownloadReceiptButton
@@ -201,17 +191,18 @@ export default function Merci() {
           />
 
           <div className="space-y-3">
-            <p className="text-sm text-center text-muted-foreground">
+            <p className="text-xs sm:text-sm text-center text-muted-foreground">
               Vous n'avez pas reçu votre billet ?
             </p>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2 sm:gap-3">
               <Button
                 variant="outline"
                 onClick={handleResendWhatsApp}
                 disabled={resending !== null}
+                className="text-xs sm:text-sm px-2 sm:px-4"
               >
                 {resending === "whatsapp" ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-3 w-3 sm:h-4 sm:w-4 animate-spin" />
                 ) : (
                   "Renvoyer sur WhatsApp"
                 )}
@@ -220,9 +211,10 @@ export default function Merci() {
                 variant="outline"
                 onClick={handleResendEmail}
                 disabled={resending !== null}
+                className="text-xs sm:text-sm px-2 sm:px-4"
               >
                 {resending === "email" ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-3 w-3 sm:h-4 sm:w-4 animate-spin" />
                 ) : (
                   "Renvoyer par email"
                 )}
