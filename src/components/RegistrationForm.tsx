@@ -6,6 +6,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { z } from "zod";
+import { normalizePhoneCI } from "@/lib/phoneUtils";
+import { useNavigate } from "react-router-dom";
 
 interface RegistrationFormProps {
   onSuccess?: () => void;
@@ -16,8 +18,8 @@ interface RegistrationFormProps {
 const registrationSchema = z.object({
   name: z.string().trim().min(2, "Le nom doit contenir au moins 2 caractères").max(100, "Le nom est trop long"),
   email: z.string().trim().email("Email invalide").max(255, "Email trop long"),
-  phone: z.string().trim().regex(/^(\+225|0)[0-9]{8,10}$/, "Format de téléphone invalide (ex: 0707889008 ou +225...)"),
-  consent: z.boolean().refine(val => val === true, "Le consentement est requis"),
+  phone: z.string().trim().min(8, "Téléphone invalide"),
+  consent: z.boolean().refine(val => val === true, "Vous devez accepter d'être contacté·e"),
 });
 
 // Sanitize UTM parameters to prevent XSS
@@ -46,9 +48,20 @@ export const RegistrationForm = ({ onSuccess, variant = "footer" }: Registration
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Block submission if consent not checked
+    if (!formData.consent) {
+      toast({
+        title: "Consentement requis",
+        description: "Vous devez accepter d'être contacté·e pour continuer",
+        variant: "destructive",
+      });
+      return;
+    }
 
     setIsSubmitting(true);
 
@@ -71,6 +84,9 @@ export const RegistrationForm = ({ onSuccess, variant = "footer" }: Registration
         return;
       }
 
+      // Normalize phone to E.164 format (+225...)
+      const normalizedPhone = normalizePhoneCI(validationResult.data.phone);
+
       // Sanitize UTM parameters before storing
       const safeUtmParams = sanitizeUtmParams(window.location.search);
 
@@ -78,7 +94,7 @@ export const RegistrationForm = ({ onSuccess, variant = "footer" }: Registration
         body: {
           name: validationResult.data.name,
           email: validationResult.data.email,
-          phone: validationResult.data.phone,
+          phone: normalizedPhone,
           consent: validationResult.data.consent,
           utm_params: safeUtmParams,
         },
@@ -86,18 +102,25 @@ export const RegistrationForm = ({ onSuccess, variant = "footer" }: Registration
 
       if (error) throw error;
 
+      // Show success and redirect to thank you page
       toast({
-        title: "Inscription réussie ! 🎉",
-        description: "Votre ticket Eventbrite et un email de confirmation vous ont été envoyés.",
+        title: "Billet envoyé sur WhatsApp ✅",
+        description: "Vérifiez votre WhatsApp pour votre billet",
       });
 
       setFormData({ name: "", email: "", phone: "", consent: false });
+      
+      // Redirect to thank you page with registration ID
+      if (data?.registration_id) {
+        navigate(`/merci?id=${data.registration_id}`);
+      }
+      
       onSuccess?.();
     } catch (error) {
       console.error('Registration error:', error);
       toast({
-        title: "Erreur",
-        description: "Une erreur est survenue. Réessayez.",
+        title: "Erreur d'envoi WhatsApp",
+        description: "Impossible d'envoyer le billet. Vérifiez votre numéro WhatsApp.",
         variant: "destructive",
       });
     } finally {
@@ -165,7 +188,7 @@ export const RegistrationForm = ({ onSuccess, variant = "footer" }: Registration
             htmlFor={`consent-${variant}`}
             className="text-sm text-muted-foreground leading-tight cursor-pointer"
           >
-            J'accepte d'être contacté·e par email/SMS concernant ma réservation.
+            J'accepte d'être contacté·e par WhatsApp/Email *
           </Label>
         </div>
       </div>

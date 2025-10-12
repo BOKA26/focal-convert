@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.register-attendee]
 verify_jwt = false
+
+[functions.resend-ticket]
+verify_jwt = false

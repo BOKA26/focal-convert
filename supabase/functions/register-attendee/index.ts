@@ -6,7 +6,16 @@ const eventbriteApiKey = Deno.env.get("EVENTBRITE_API_KEY");
 const eventbriteEventId = Deno.env.get("EVENTBRITE_EVENT_ID");
 const twilioAccountSid = Deno.env.get("TWILIO_ACCOUNT_SID");
 const twilioAuthToken = Deno.env.get("TWILIO_AUTH_TOKEN");
-const twilioWhatsappFrom = Deno.env.get("TWILIO_WHATSAPP_FROM");
+const twilioWhatsappFrom = Deno.env.get("TWILIO_WHATSAPP_FROM") || "whatsapp:+14155238886";
+const twilioContentSid = Deno.env.get("TWILIO_CONTENT_SID");
+
+// Generate random 8-character hex ticket code
+const generateTicketCode = (): string => {
+  return Array.from(crypto.getRandomValues(new Uint8Array(4)))
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('')
+    .toUpperCase();
+};
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -71,26 +80,33 @@ const handler = async (req: Request): Promise<Response> => {
       // Continue - we'll still save to database and send email
     }
 
-    // 2. Save to database
+    // 2. Generate unique ticket code and save to database
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
-    const { error: dbError } = await supabase.from("registrations").insert({
-      name,
-      email,
-      phone,
-      consent,
-      utm_params,
-    });
+    const ticketCode = generateTicketCode();
+
+    const { data: registration, error: dbError } = await supabase
+      .from("registrations")
+      .insert({
+        name,
+        email,
+        phone,
+        consent,
+        utm_params,
+        ticket_code: ticketCode,
+      })
+      .select()
+      .single();
 
     if (dbError) {
       console.error("Database error:", dbError);
       throw dbError;
     }
 
-    console.log("Registration saved to database");
+    console.log("Registration saved with ticket code:", ticketCode);
 
     // 3. Send confirmation email via Resend API
     const eventDate = new Date("2025-03-15T09:00:00");
@@ -188,25 +204,26 @@ const handler = async (req: Request): Promise<Response> => {
       console.log("Confirmation email sent successfully");
     }
 
-    // 4. Send WhatsApp message via Twilio
+    // 4. Send WhatsApp ticket via Twilio
     try {
-      const whatsappMessage = `🎉 *Inscription confirmée !*
+      const ticketMessage = `🎟️ Billet confirmé — Code: ${ticketCode}\n📅 18/10/2025 20h (Abidjan)\n🔗 Replay 48h pour les inscrits`;
 
-Bonjour ${name},
+      const requestBody: Record<string, string> = {
+        From: twilioWhatsappFrom,
+        To: `whatsapp:${phone}`,
+      };
 
-Votre place est maintenant *réservée et confirmée* pour l'événement.
-
-📅 *Détails de l'événement :*
-• Date : ${eventDetails.date}
-• Horaire : ${eventDetails.time}
-• Lieu : ${eventDetails.location}
-
-🎫 *Votre ticket :*
-Vous recevrez un email d'Eventbrite avec votre billet électronique et QR code. Présentez-le à l'entrée de l'événement.
-
-💬 Besoin d'aide ? Contactez-nous au ${eventDetails.whatsapp}
-
-À très bientôt ! 🚀`;
+      // If Content SID is configured, use template
+      if (twilioContentSid) {
+        requestBody.ContentSid = twilioContentSid;
+        requestBody.ContentVariables = JSON.stringify({
+          "1": "18/10/2025",
+          "2": "20h"
+        });
+      } else {
+        // Fallback to plain message
+        requestBody.Body = ticketMessage;
+      }
 
       const twilioResponse = await fetch(
         `https://api.twilio.com/2010-04-01/Accounts/${twilioAccountSid}/Messages.json`,
@@ -216,30 +233,30 @@ Vous recevrez un email d'Eventbrite avec votre billet électronique et QR code. 
             "Authorization": `Basic ${btoa(`${twilioAccountSid}:${twilioAuthToken}`)}`,
             "Content-Type": "application/x-www-form-urlencoded",
           },
-          body: new URLSearchParams({
-            From: `whatsapp:${twilioWhatsappFrom}`,
-            To: `whatsapp:${phone}`,
-            Body: whatsappMessage,
-          }).toString(),
+          body: new URLSearchParams(requestBody).toString(),
         }
       );
 
       if (!twilioResponse.ok) {
         const twilioError = await twilioResponse.json();
         console.error("WhatsApp error:", twilioError);
-        // Don't throw - registration is still successful
+        console.error("Full error details:", JSON.stringify(twilioError));
+        throw new Error("WhatsApp sending failed");
       } else {
-        console.log("WhatsApp message sent successfully to:", phone);
+        console.log("WhatsApp ticket sent successfully to:", phone);
+        console.log("Ticket code:", ticketCode);
       }
     } catch (whatsappError) {
       console.error("WhatsApp sending error:", whatsappError);
-      // Continue - registration is still successful
+      throw whatsappError; // Throw to trigger error response
     }
 
     return new Response(
       JSON.stringify({
         success: true,
-        message: "Inscription réussie ! Vérifiez vos emails.",
+        message: "Billet envoyé sur WhatsApp !",
+        registration_id: registration.id,
+        ticket_code: ticketCode,
         eventbrite_order_id: eventbriteOrderId,
       }),
       {

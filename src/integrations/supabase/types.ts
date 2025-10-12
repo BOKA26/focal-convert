@@ -43,6 +43,7 @@ export type Database = {
           id: number
           name: string
           phone: string
+          ticket_code: string | null
           utm_params: string | null
         }
         Insert: {
@@ -52,6 +53,7 @@ export type Database = {
           id?: never
           name: string
           phone: string
+          ticket_code?: string | null
           utm_params?: string | null
         }
         Update: {
@@ -61,6 +63,7 @@ export type Database = {
           id?: never
           name?: string
           phone?: string
+          ticket_code?: string | null
           utm_params?: string | null
         }
         Relationships: []
