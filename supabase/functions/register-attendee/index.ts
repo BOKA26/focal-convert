@@ -289,7 +289,9 @@ const handler = async (req: Request): Promise<Response> => {
       }
     } catch (whatsappError) {
       console.error("WhatsApp sending error:", whatsappError);
-      throw whatsappError; // Throw to trigger error response
+      // Don't throw - registration is successful, just WhatsApp failed
+      // User can still download their ticket from the confirmation page
+      console.log("Registration completed despite WhatsApp error - user can download ticket from confirmation page");
     }
 
     return new Response(
