@@ -100,7 +100,19 @@ export const RegistrationForm = ({ onSuccess, variant = "footer" }: Registration
         },
       });
 
-      if (error) throw error;
+      if (error) {
+        // Check for duplicate registration error
+        if (data?.error === "DUPLICATE_REGISTRATION") {
+          toast({
+            title: "Inscription déjà existante",
+            description: data.message || "Vous êtes déjà inscrit avec ces identifiants",
+            variant: "destructive",
+          });
+          setIsSubmitting(false);
+          return;
+        }
+        throw error;
+      }
 
       // Show success and redirect to thank you page
       toast({

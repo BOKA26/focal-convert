@@ -80,12 +80,50 @@ const handler = async (req: Request): Promise<Response> => {
       // Continue - we'll still save to database and send email
     }
 
-    // 2. Generate unique ticket code and save to database
+    // 2. Check for existing registration with same email or phone
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
+    // Check if email or phone already exists
+    const { data: existingRegistrations, error: checkError } = await supabase
+      .from("registrations")
+      .select("email, phone")
+      .or(`email.eq.${email},phone.eq.${phone}`);
+
+    if (checkError) {
+      console.error("Error checking existing registrations:", checkError);
+      throw checkError;
+    }
+
+    if (existingRegistrations && existingRegistrations.length > 0) {
+      const duplicate = existingRegistrations[0];
+      let duplicateField = "";
+      
+      if (duplicate.email === email && duplicate.phone === phone) {
+        duplicateField = "email et téléphone";
+      } else if (duplicate.email === email) {
+        duplicateField = "email";
+      } else if (duplicate.phone === phone) {
+        duplicateField = "téléphone";
+      }
+
+      console.log(`Duplicate registration attempt: ${duplicateField}`);
+      return new Response(
+        JSON.stringify({ 
+          error: "DUPLICATE_REGISTRATION",
+          message: `Une inscription existe déjà avec cet ${duplicateField}`,
+          field: duplicateField
+        }),
+        {
+          status: 409,
+          headers: { "Content-Type": "application/json", ...corsHeaders },
+        }
+      );
+    }
+
+    // 3. Generate unique ticket code and save to database
     const ticketCode = generateTicketCode();
 
     const { data: registration, error: dbError } = await supabase
@@ -108,7 +146,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log("Registration saved with ticket code:", ticketCode);
 
-    // 3. Send confirmation email via Resend API
+    // 4. Send confirmation email via Resend API
     const eventDate = new Date("2025-03-15T09:00:00");
     const eventDetails = {
       date: eventDate.toLocaleDateString("fr-FR", {
@@ -204,7 +242,7 @@ const handler = async (req: Request): Promise<Response> => {
       console.log("Confirmation email sent successfully");
     }
 
-    // 4. Send WhatsApp ticket via Twilio
+    // 5. Send WhatsApp ticket via Twilio
     try {
       const ticketMessage = `🎟️ Billet confirmé — Code: ${ticketCode}\n📅 18/10/2025 20h (Abidjan)\n🔗 Replay 48h pour les inscrits`;
 
