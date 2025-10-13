@@ -22,22 +22,47 @@ import gallery6 from "@/assets/gallery-6.jpg";
 import gallery7 from "@/assets/gallery-7.jpg";
 
 const Index = () => {
-  const eventDate = "2025-10-18T20:00:00Z";
   const [ticketsLeft, setTicketsLeft] = useState<number | null>(null);
+  const [settings, setSettings] = useState({
+    title: "Réserve ta place maintenant — offre limitée",
+    subtitle: "Événement exclusif — 18 octobre 2025 à 20h. Prix : 25 000 FCFA.",
+    event_date: "2025-10-18T20:00:00Z",
+    price_text: "25 000 FCFA",
+    hero_image: heroImage
+  });
 
   useEffect(() => {
-    const fetchTicketsLeft = async () => {
+    const fetchData = async () => {
       try {
-        const { data, error } = await supabase.functions.invoke('tickets-left');
-        if (!error && data?.left !== undefined) {
-          setTicketsLeft(data.left);
+        // Fetch tickets left
+        const { data: ticketsData, error: ticketsError } = await supabase.functions.invoke('tickets-left');
+        if (!ticketsError && ticketsData?.left !== undefined) {
+          setTicketsLeft(ticketsData.left);
+        }
+
+        // Fetch settings
+        const { data: settingsData, error: settingsError } = await supabase
+          .from('settings')
+          .select('*')
+          .order('id', { ascending: false })
+          .limit(1)
+          .single();
+
+        if (!settingsError && settingsData) {
+          setSettings({
+            title: settingsData.title || settings.title,
+            subtitle: settingsData.subtitle || settings.subtitle,
+            event_date: settingsData.event_date || settings.event_date,
+            price_text: settingsData.price_text || settings.price_text,
+            hero_image: settingsData.hero_image || heroImage
+          });
         }
       } catch (e) {
-        console.error('Error fetching tickets:', e);
+        console.error('Error fetching data:', e);
       }
     };
 
-    fetchTicketsLeft();
+    fetchData();
   }, []);
 
   const scrollToForm = () => {
@@ -51,16 +76,16 @@ const Index = () => {
       {/* Hero Section */}
       <section 
         className="relative min-h-screen flex items-center justify-center bg-cover bg-center"
-        style={{ backgroundImage: `linear-gradient(rgba(11, 11, 15, 0.85), rgba(11, 11, 15, 0.85)), url(${heroImage})` }}
+        style={{ backgroundImage: `linear-gradient(rgba(11, 11, 15, 0.85), rgba(11, 11, 15, 0.85)), url(${settings.hero_image})` }}
       >
         <div className="container mx-auto px-4 py-16 relative z-10 max-w-5xl">
           <div className="text-center space-y-8">
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold leading-tight">
-              Réserve ta place maintenant — offre limitée
+              {settings.title}
             </h1>
 
             <p className="text-xl md:text-2xl opacity-90 max-w-3xl mx-auto">
-              Événement exclusif — 18 octobre 2025 à 20h. Prix : 25 000 FCFA.
+              {settings.subtitle}
             </p>
 
             <div className="flex justify-center">
@@ -68,7 +93,7 @@ const Index = () => {
             </div>
 
             <div className="max-w-md mx-auto">
-              <CountdownTimer targetDate={eventDate} />
+              <CountdownTimer targetDate={settings.event_date} />
             </div>
 
             <FOMOBadges ticketsLeft={ticketsLeft} />
@@ -145,13 +170,13 @@ const Index = () => {
       <ContactSupport />
 
       {/* Sticky Urgency Bar */}
-      <StickyUrgencyBar targetDate={eventDate} />
+      <StickyUrgencyBar targetDate={settings.event_date} />
 
       {/* Footer */}
       <footer className="py-8 border-t border-border/50 bg-card/20">
         <div className="container mx-auto px-4">
           <p className="text-center text-sm opacity-75">
-            © 2025 • Prix : 25 000 FCFA • Contact : 05 64 94 58 06
+            © 2025 • Prix : {settings.price_text} • Contact : 05 64 94 58 06
           </p>
           <p className="text-center text-xs opacity-60 mt-2">
             Paiement sécurisé via Eventbrite
