@@ -59,8 +59,10 @@ export const ContentTab = () => {
       });
       toast({
         title: "Enregistré",
-        description: "Les modifications ont été enregistrées"
+        description: "Les modifications ont été enregistrées et actualisées"
       });
+      // Auto-refresh after save
+      await loadSettings();
     } catch (error: any) {
       toast({
         title: "Erreur",
