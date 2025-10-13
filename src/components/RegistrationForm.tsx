@@ -44,6 +44,7 @@ export const RegistrationForm = ({ onSuccess, variant = "footer" }: Registration
     name: "",
     email: "",
     phone: "",
+    quantity: 1,
     consent: false,
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -73,6 +74,16 @@ export const RegistrationForm = ({ onSuccess, variant = "footer" }: Registration
         phone: formData.phone,
         consent: formData.consent,
       });
+      
+      // Validate quantity
+      if (formData.quantity < 1 || formData.quantity > 10) {
+        toast({
+          title: "Quantité invalide",
+          description: "Vous devez choisir entre 1 et 10 tickets",
+          variant: "destructive",
+        });
+        return;
+      }
 
       if (!validationResult.success) {
         const firstError = validationResult.error.errors[0];
@@ -95,6 +106,7 @@ export const RegistrationForm = ({ onSuccess, variant = "footer" }: Registration
           name: validationResult.data.name,
           email: validationResult.data.email,
           phone: normalizedPhone,
+          quantity: formData.quantity,
           consent: validationResult.data.consent,
           utm_params: safeUtmParams,
         },
@@ -127,7 +139,7 @@ export const RegistrationForm = ({ onSuccess, variant = "footer" }: Registration
         description: "Vérifiez votre WhatsApp pour votre billet",
       });
 
-      setFormData({ name: "", email: "", phone: "", consent: false });
+      setFormData({ name: "", email: "", phone: "", quantity: 1, consent: false });
       
       // Redirect to thank you page with registration ID and ticket code
       if (data?.registration_id && data?.ticket_code) {
@@ -197,6 +209,23 @@ export const RegistrationForm = ({ onSuccess, variant = "footer" }: Registration
             placeholder="+225 07 07 88 90 08"
             className="mt-2 bg-card border-border text-foreground"
           />
+        </div>
+
+        <div>
+          <Label htmlFor={`quantity-${variant}`} className="text-foreground font-medium">
+            Nombre de tickets *
+          </Label>
+          <Input
+            id={`quantity-${variant}`}
+            type="number"
+            required
+            min="1"
+            max="10"
+            value={formData.quantity}
+            onChange={(e) => setFormData({ ...formData, quantity: parseInt(e.target.value) || 1 })}
+            className="mt-2 bg-card border-border text-foreground"
+          />
+          <p className="text-xs text-muted-foreground mt-1">Maximum 10 tickets par inscription</p>
         </div>
 
         <div className="flex items-start space-x-2">
