@@ -20,6 +20,15 @@ serve(async (req) => {
     const supabaseUrl = Deno.env.get('SUPABASE_URL');
     const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY');
 
+    // Check if force refresh is requested
+    let forceRefresh = false;
+    try {
+      const body = await req.json();
+      forceRefresh = body?.forceRefresh === true;
+    } catch {
+      // No body or invalid JSON, continue with default behavior
+    }
+
     if (!eventId || !apiKey) {
       console.error('Missing EVENTBRITE_EVENT_ID or EVENTBRITE_API_KEY');
       return new Response(
@@ -40,8 +49,8 @@ serve(async (req) => {
     const cacheKey = `tickets-${eventId}`;
     const now = new Date();
 
-    // Check cache first if Supabase is available
-    if (supabase) {
+    // Check cache first if Supabase is available and not forcing refresh
+    if (supabase && !forceRefresh) {
       const { data: cached } = await supabase
         .from('api_cache')
         .select('data')
@@ -58,7 +67,11 @@ serve(async (req) => {
       }
     }
 
-    console.log('Cache miss, fetching fresh data for event:', eventId);
+    if (forceRefresh) {
+      console.log('Force refresh requested, bypassing cache for event:', eventId);
+    } else {
+      console.log('Cache miss, fetching fresh data for event:', eventId);
+    }
 
     const response = await fetch(
       `https://www.eventbriteapi.com/v3/events/${eventId}/?expand=ticket_classes`,

@@ -34,8 +34,10 @@ const Index = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // Fetch tickets left
-        const { data: ticketsData, error: ticketsError } = await supabase.functions.invoke('tickets-left');
+        // Fetch tickets left (force refresh to bypass cache)
+        const { data: ticketsData, error: ticketsError } = await supabase.functions.invoke('tickets-left', {
+          body: { forceRefresh: true }
+        });
         if (!ticketsError && ticketsData?.left !== undefined) {
           setTicketsLeft(ticketsData.left);
         }
@@ -63,6 +65,19 @@ const Index = () => {
     };
 
     fetchData();
+    
+    // Refresh tickets count every 30 seconds to show real-time updates
+    const interval = setInterval(() => {
+      supabase.functions.invoke('tickets-left', {
+        body: { forceRefresh: true }
+      }).then(({ data, error }) => {
+        if (!error && data?.left !== undefined) {
+          setTicketsLeft(data.left);
+        }
+      });
+    }, 30000);
+
+    return () => clearInterval(interval);
   }, []);
 
   const scrollToForm = () => {

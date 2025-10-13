@@ -191,6 +191,15 @@ export const DownloadReceiptButton = ({
       pdf.save(`Billet_${cleanTicketCode}.pdf`);
 
       toast.success("Billet téléchargé avec succès !");
+
+      // Ouvrir WhatsApp après le téléchargement pour partager le billet
+      setTimeout(() => {
+        const message = encodeURIComponent(
+          `🎫 Mon billet pour l'événement !\n\nCode: ${ticketCode}\nNom: ${fullName}\n\nJ'ai hâte d'y participer ! 🎉`
+        );
+        const whatsappNumber = "225564945806";
+        window.open(`https://wa.me/${whatsappNumber}?text=${message}`, "_blank");
+      }, 500);
     } catch (error) {
       console.error("Error generating PDF:", error);
       toast.error("Erreur lors de la génération du PDF");
