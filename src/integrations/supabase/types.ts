@@ -68,6 +68,42 @@ export type Database = {
         }
         Relationships: []
       }
+      settings: {
+        Row: {
+          colors: Json | null
+          event_date: string | null
+          hero_image: string | null
+          hero_video: string | null
+          id: number
+          price_text: string | null
+          subtitle: string | null
+          title: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          colors?: Json | null
+          event_date?: string | null
+          hero_image?: string | null
+          hero_video?: string | null
+          id?: never
+          price_text?: string | null
+          subtitle?: string | null
+          title?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          colors?: Json | null
+          event_date?: string | null
+          hero_image?: string | null
+          hero_video?: string | null
+          id?: never
+          price_text?: string | null
+          subtitle?: string | null
+          title?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string

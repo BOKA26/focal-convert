@@ -8,3 +8,21 @@ verify_jwt = false
 
 [functions.resend-ticket]
 verify_jwt = false
+
+[functions.admin-login]
+verify_jwt = false
+
+[functions.admin-settings-get]
+verify_jwt = false
+
+[functions.admin-settings-update]
+verify_jwt = false
+
+[functions.admin-registrations]
+verify_jwt = false
+
+[functions.admin-email-send]
+verify_jwt = false
+
+[functions.admin-eventbrite]
+verify_jwt = false
