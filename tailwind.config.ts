@@ -57,6 +57,16 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        admin: {
+          bg: "hsl(var(--admin-bg))",
+          card: "hsl(var(--admin-card))",
+          accent: "hsl(var(--admin-accent))",
+          "accent-light": "hsl(var(--admin-accent-light))",
+          success: "hsl(var(--admin-success))",
+          "success-light": "hsl(var(--admin-success-light))",
+          warning: "hsl(var(--admin-warning))",
+          "warning-light": "hsl(var(--admin-warning-light))",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",

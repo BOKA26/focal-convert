@@ -51,9 +51,9 @@ export const EmailTab = () => {
 
   return (
     <div className="space-y-6">
-      <Card>
+      <Card className="shadow-sm border-none bg-admin-card">
         <CardHeader>
-          <CardTitle>Envoyer un email</CardTitle>
+          <CardTitle className="text-foreground">Envoyer un email</CardTitle>
           <CardDescription>Envoyez des emails personnalisés aux participants</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -91,11 +91,11 @@ export const EmailTab = () => {
           </div>
 
           <div className="flex gap-2">
-            <Button onClick={handleSend} disabled={isSending}>
+            <Button onClick={handleSend} disabled={isSending} className="bg-admin-accent hover:bg-admin-accent/90">
               <Send className="w-4 h-4 mr-2" />
               {isSending ? "Envoi..." : "Envoyer"}
             </Button>
-            <Button onClick={() => setPreviewOpen(true)} variant="outline">
+            <Button onClick={() => setPreviewOpen(true)} variant="outline" className="border-border">
               <Eye className="w-4 h-4 mr-2" />
               Prévisualiser
             </Button>

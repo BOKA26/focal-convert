@@ -78,9 +78,9 @@ export const ContentTab = () => {
 
   return (
     <div className="space-y-6">
-      <Card>
+      <Card className="shadow-sm border-none bg-admin-card">
         <CardHeader>
-          <CardTitle>Contenu de la landing page</CardTitle>
+          <CardTitle className="text-foreground">Contenu de la landing page</CardTitle>
           <CardDescription>Modifiez le contenu principal de votre événement</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -148,11 +148,11 @@ export const ContentTab = () => {
           </div>
 
           <div className="flex gap-2">
-            <Button onClick={handleSave} disabled={isSaving}>
+            <Button onClick={handleSave} disabled={isSaving} className="bg-admin-accent hover:bg-admin-accent/90">
               <Save className="w-4 h-4 mr-2" />
               {isSaving ? "Enregistrement..." : "Enregistrer"}
             </Button>
-            <Button onClick={loadSettings} variant="outline" disabled={isLoading}>
+            <Button onClick={loadSettings} variant="outline" disabled={isLoading} className="border-border">
               <RefreshCw className="w-4 h-4 mr-2" />
               Actualiser
             </Button>

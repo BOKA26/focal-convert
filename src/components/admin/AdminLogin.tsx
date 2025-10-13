@@ -37,21 +37,21 @@ export const AdminLogin = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-md">
+    <div className="min-h-screen flex items-center justify-center bg-admin-bg p-4">
+      <Card className="w-full max-w-md shadow-xl border-none bg-admin-card">
         <CardHeader className="space-y-1 text-center">
-          <div className="mx-auto w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-            <Lock className="w-6 h-6 text-primary" />
+          <div className="mx-auto w-16 h-16 rounded-2xl bg-admin-accent flex items-center justify-center mb-4">
+            <Lock className="w-8 h-8 text-white" />
           </div>
-          <CardTitle className="text-2xl">Administration</CardTitle>
-          <CardDescription>
+          <CardTitle className="text-3xl text-foreground">Administration</CardTitle>
+          <CardDescription className="text-base">
             Connectez-vous pour accéder au panneau d'administration
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="password">Mot de passe</Label>
+              <Label htmlFor="password" className="text-foreground">Mot de passe</Label>
               <Input
                 id="password"
                 type="password"
@@ -60,9 +60,10 @@ export const AdminLogin = () => {
                 placeholder="Entrez le mot de passe admin"
                 disabled={isLoading}
                 required
+                className="h-12"
               />
             </div>
-            <Button type="submit" className="w-full" disabled={isLoading}>
+            <Button type="submit" className="w-full h-12 bg-admin-accent hover:bg-admin-accent/90 text-white" disabled={isLoading}>
               {isLoading ? "Connexion..." : "Se connecter"}
             </Button>
           </form>

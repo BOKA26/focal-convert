@@ -60,19 +60,19 @@ export const RegistrationsTab = () => {
 
   return (
     <div className="space-y-6">
-      <Card>
+      <Card className="shadow-sm border-none bg-admin-card">
         <CardHeader>
           <div className="flex justify-between items-center">
             <div>
-              <CardTitle>Inscriptions</CardTitle>
+              <CardTitle className="text-foreground">Inscriptions</CardTitle>
               <CardDescription>{total} inscription(s) totale(s)</CardDescription>
             </div>
             <div className="flex gap-2">
-              <Button onClick={loadRegistrations} variant="outline" size="sm" disabled={isLoading}>
+              <Button onClick={loadRegistrations} variant="outline" size="sm" disabled={isLoading} className="border-border">
                 <RefreshCw className={`w-4 h-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
                 Actualiser
               </Button>
-              <Button onClick={exportCSV} variant="outline" size="sm" disabled={registrations.length === 0}>
+              <Button onClick={exportCSV} size="sm" disabled={registrations.length === 0} className="bg-admin-accent hover:bg-admin-accent/90">
                 <Download className="w-4 h-4 mr-2" />
                 Exporter CSV
               </Button>

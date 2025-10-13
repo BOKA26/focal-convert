@@ -92,21 +92,23 @@ All colors MUST be HSL.
     --shadow-urgent: 0 0 30px hsl(0 84% 65% / 0.4);
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
-    --sidebar-background: 0 0% 98%;
-
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
+    --sidebar-background: 220 15% 12%;
+    --sidebar-foreground: 0 0% 80%;
+    --sidebar-primary: 220 15% 12%;
     --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
+    --sidebar-accent: 220 15% 18%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 220 15% 15%;
     --sidebar-ring: 217.2 91.2% 59.8%;
+    
+    --admin-bg: 220 20% 96%;
+    --admin-card: 0 0% 100%;
+    --admin-accent: 16 100% 66%;
+    --admin-accent-light: 16 100% 95%;
+    --admin-success: 142 76% 36%;
+    --admin-success-light: 142 76% 95%;
+    --admin-warning: 48 100% 50%;
+    --admin-warning-light: 48 100% 95%;
   }
 
   .dark {

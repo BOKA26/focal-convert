@@ -35,9 +35,9 @@ export const EventbriteTab = () => {
 
   return (
     <div className="space-y-6">
-      <Card>
+      <Card className="shadow-sm border-none bg-admin-card">
         <CardHeader>
-          <CardTitle>Eventbrite</CardTitle>
+          <CardTitle className="text-foreground">Eventbrite</CardTitle>
           <CardDescription>Vérifiez le stock de billets disponibles</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -48,21 +48,23 @@ export const EventbriteTab = () => {
             </div>
           )}
 
-          <Button onClick={checkStock} disabled={isLoading}>
+          <Button onClick={checkStock} disabled={isLoading} className="bg-admin-accent hover:bg-admin-accent/90">
             <RefreshCw className={`w-4 h-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
             Vérifier le stock
           </Button>
 
           {ticketsLeft !== null && (
-            <div className="flex items-center gap-3 p-4 border rounded-lg">
-              <div className="p-2 bg-primary/10 rounded">
-                <Ticket className="w-6 h-6 text-primary" />
+            <div className="flex items-center gap-3 p-6 border rounded-lg bg-admin-accent-light border-admin-accent/20">
+              <div className="p-3 bg-admin-accent rounded-lg">
+                <Ticket className="w-6 h-6 text-white" />
               </div>
               <div>
-                <div className="text-sm text-muted-foreground">Places restantes</div>
+                <div className="text-sm text-muted-foreground font-medium">Places restantes</div>
                 <div className="flex items-center gap-2">
-                  <span className="text-2xl font-bold">{ticketsLeft}</span>
-                  <Badge variant={ticketsLeft > 50 ? "default" : ticketsLeft > 10 ? "secondary" : "destructive"}>
+                  <span className="text-3xl font-bold text-foreground">{ticketsLeft}</span>
+                  <Badge 
+                    className={ticketsLeft > 50 ? "bg-admin-success text-white" : ticketsLeft > 10 ? "bg-admin-warning text-foreground" : "bg-destructive text-white"}
+                  >
                     {ticketsLeft > 50 ? "Stock OK" : ticketsLeft > 10 ? "Stock bas" : "Stock critique"}
                   </Badge>
                 </div>
