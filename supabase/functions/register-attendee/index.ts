@@ -26,6 +26,7 @@ interface RegistrationData {
   name: string;
   email: string;
   phone: string;
+  quantity: number;
   consent: boolean;
   utm_params?: string;
 }
@@ -36,9 +37,9 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
-    const { name, email, phone, consent, utm_params }: RegistrationData = await req.json();
+    const { name, email, phone, quantity = 1, consent, utm_params }: RegistrationData = await req.json();
 
-    console.log("Processing registration for:", email);
+    console.log("Processing registration for:", email, "with", quantity, "tickets");
 
     // 1. Create Eventbrite order for free ticket
     const [firstName, ...lastNameParts] = name.split(" ");
@@ -132,6 +133,7 @@ const handler = async (req: Request): Promise<Response> => {
         name,
         email,
         phone,
+        quantity,
         consent,
         utm_params,
         ticket_code: ticketCode,
@@ -244,7 +246,8 @@ const handler = async (req: Request): Promise<Response> => {
 
     // 5. Send WhatsApp ticket via Twilio
     try {
-      const ticketMessage = `🎟️ Billet confirmé — Code: ${ticketCode}\n📅 18/10/2025 20h (Abidjan)\n🔗 Replay 48h pour les inscrits`;
+      const ticketQuantityText = quantity > 1 ? `${quantity} billets` : "Billet";
+      const ticketMessage = `🎟️ ${ticketQuantityText} confirmé${quantity > 1 ? 's' : ''} — Code: ${ticketCode}\n📅 18/10/2025 20h (Abidjan)\n🔗 Replay 48h pour les inscrits`;
 
       const requestBody: Record<string, string> = {
         From: twilioWhatsappFrom,

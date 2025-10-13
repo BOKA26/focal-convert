@@ -43,6 +43,7 @@ export type Database = {
           id: number
           name: string
           phone: string
+          quantity: number
           ticket_code: string | null
           utm_params: string | null
         }
@@ -53,6 +54,7 @@ export type Database = {
           id?: never
           name: string
           phone: string
+          quantity?: number
           ticket_code?: string | null
           utm_params?: string | null
         }
@@ -63,6 +65,7 @@ export type Database = {
           id?: never
           name?: string
           phone?: string
+          quantity?: number
           ticket_code?: string | null
           utm_params?: string | null
         }
