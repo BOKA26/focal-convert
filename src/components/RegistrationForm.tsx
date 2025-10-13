@@ -101,17 +101,24 @@ export const RegistrationForm = ({ onSuccess, variant = "footer" }: Registration
       });
 
       if (error) {
-        // Check for duplicate registration error
-        if (data?.error === "DUPLICATE_REGISTRATION") {
+        const isDuplicate = data?.error === 'DUPLICATE_REGISTRATION' || /409|duplicate/i.test(String(error?.message || ''));
+        if (isDuplicate) {
           toast({
-            title: "Inscription déjà existante",
-            description: data.message || "Vous êtes déjà inscrit avec ces identifiants",
-            variant: "destructive",
+            title: 'Inscription déjà existante',
+            description: data?.message || 'Une inscription existe déjà avec cet email ou téléphone.',
+            variant: 'destructive',
           });
           setIsSubmitting(false);
           return;
         }
-        throw error;
+        console.error('Registration invoke error:', error, data);
+        toast({
+          title: "Inscription indisponible",
+          description: "Une erreur est survenue. Réessayez dans un instant.",
+          variant: "destructive",
+        });
+        setIsSubmitting(false);
+        return;
       }
 
       // Show success and redirect to thank you page
@@ -133,8 +140,8 @@ export const RegistrationForm = ({ onSuccess, variant = "footer" }: Registration
     } catch (error) {
       console.error('Registration error:', error);
       toast({
-        title: "Erreur d'envoi WhatsApp",
-        description: "Impossible d'envoyer le billet. Vérifiez votre numéro WhatsApp.",
+        title: "Inscription indisponible",
+        description: "Une erreur est survenue. Réessayez dans un instant.",
         variant: "destructive",
       });
     } finally {
