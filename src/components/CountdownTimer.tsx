@@ -39,8 +39,8 @@ export const CountdownTimer = ({ targetDate }: { targetDate: string }) => {
 
   if (isExpired) {
     return (
-      <div className="bg-destructive/20 border-2 border-destructive rounded-lg p-6 text-center animate-pulse">
-        <p className="text-2xl font-bold text-destructive">🔒 Offre clôturée</p>
+      <div className="bg-destructive/20 border-2 border-destructive rounded-lg p-6 text-center">
+        <p className="text-2xl font-bold text-destructive">Événement terminé</p>
         <p className="text-sm text-destructive/80 mt-2">Les inscriptions sont fermées</p>
       </div>
     );

@@ -6,12 +6,9 @@ import { ImageGallery } from "@/components/ImageGallery";
 import { RegistrationForm } from "@/components/RegistrationForm";
 import { StickyUrgencyBar } from "@/components/StickyUrgencyBar";
 import { Benefits } from "@/components/Benefits";
-import { Testimonials } from "@/components/Testimonials";
 import { FAQ } from "@/components/FAQ";
 import { ContactSupport } from "@/components/ContactSupport";
-import { LiveViewers } from "@/components/LiveViewers";
 import { FOMOBadges } from "@/components/FOMOBadges";
-import { SocialProof } from "@/components/SocialProof";
 import heroImage from "@/assets/hero-image.jpg";
 import gallery1 from "@/assets/gallery-1.jpg";
 import gallery2 from "@/assets/gallery-2.jpg";
@@ -24,7 +21,7 @@ import gallery7 from "@/assets/gallery-7.jpg";
 const Index = () => {
   const [ticketsLeft, setTicketsLeft] = useState<number | null>(null);
   const [settings, setSettings] = useState({
-    title: "Réserve ta place maintenant — offre limitée",
+    title: "Réserve ta place",
     subtitle: "Événement exclusif — 18 octobre 2025 à 20h. Prix : 25 000 FCFA.",
     event_date: "2025-10-18T20:00:00Z",
     price_text: "25 000 FCFA",
@@ -80,6 +77,8 @@ const Index = () => {
     return () => clearInterval(interval);
   }, []);
 
+  const termine = new Date(settings.event_date).getTime() < Date.now();
+
   const scrollToForm = () => {
     document.getElementById("registration-form")?.scrollIntoView({ behavior: "smooth" });
   };
@@ -103,26 +102,23 @@ const Index = () => {
               {settings.subtitle}
             </p>
 
-            <div className="flex justify-center">
-              <LiveViewers />
-            </div>
 
             <div className="max-w-md mx-auto">
               <CountdownTimer targetDate={settings.event_date} />
             </div>
 
-            <FOMOBadges ticketsLeft={ticketsLeft} />
+            {!termine && <FOMOBadges ticketsLeft={ticketsLeft} />}
 
-            <Button
+            {!termine && <Button
               onClick={scrollToForm}
               size="lg"
               className="text-lg px-12 py-8 bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-300 font-bold shadow-glow animate-pulse-glow hover:scale-105"
               aria-label="Je m'inscris"
             >
               🔥 Je m'inscris maintenant
-            </Button>
+            </Button>}
 
-            {ticketsLeft !== null && ticketsLeft <= 50 && (
+            {!termine && ticketsLeft !== null && ticketsLeft <= 50 && (
               <p className="text-lg md:text-xl font-bold text-accent animate-pulse shadow-urgent" aria-live="polite">
                 ⚠️ Reste seulement {ticketsLeft} billets !
               </p>
@@ -146,19 +142,13 @@ const Index = () => {
             Découvrez l'expérience
           </h2>
           <p className="text-center text-muted-foreground mb-12">
-            Rejoignez ceux qui ont déjà fait le choix
+            Le lieu, la scène et l’ambiance en images
           </p>
           
-          <div className="mb-12">
-            <SocialProof />
-          </div>
 
           <ImageGallery images={galleryImages} />
         </div>
       </section>
-
-      {/* Testimonials */}
-      <Testimonials />
 
       {/* Benefits */}
       <Benefits />
@@ -168,12 +158,16 @@ const Index = () => {
         <div className="container mx-auto px-4">
           <div className="max-w-2xl mx-auto">
             <h2 className="text-3xl md:text-4xl font-bold text-center mb-8">
-              Inscrivez-vous maintenant
+              {termine ? "Inscriptions fermées" : "Inscrivez-vous maintenant"}
             </h2>
             <p className="text-center text-muted-foreground mb-8">
-              Remplissez le formulaire pour réserver votre place
+              {termine ? "Merci à toutes les personnes qui ont participé" : "Remplissez le formulaire pour réserver votre place"}
             </p>
-            <RegistrationForm variant="footer" />
+            {termine ? (
+              <p className="text-center text-xl">Cet événement est terminé. Écrivez-nous sur WhatsApp pour connaître la prochaine date.</p>
+            ) : (
+              <RegistrationForm variant="footer" />
+            )}
           </div>
         </div>
       </section>

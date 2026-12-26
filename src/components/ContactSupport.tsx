@@ -28,7 +28,7 @@ export const ContactSupport = () => {
               asChild
             >
               <a 
-                href="https://wa.me/225564945806" 
+                href="https://wa.me/2250564945806" 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="flex items-center gap-2"
