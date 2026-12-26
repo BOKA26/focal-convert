@@ -3,24 +3,22 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { getEventbriteTicketsLeft } from "@/lib/adminApi";
+import { getPlacesRestantes } from "@/lib/adminApi";
 import { RefreshCw, Ticket } from "lucide-react";
 
-export const EventbriteTab = () => {
+export const PlacesTab = () => {
   const [ticketsLeft, setTicketsLeft] = useState<number | null>(null);
-  const [eventId, setEventId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
   const checkStock = async () => {
     setIsLoading(true);
     try {
-      const data = await getEventbriteTicketsLeft();
-      setTicketsLeft(data.left);
-      setEventId(data.event_id);
+      const data = await getPlacesRestantes();
+      setTicketsLeft(data);
       toast({
         title: "Stock vérifié",
-        description: `Il reste ${data.left} places disponibles`
+        description: `Il reste ${data} places disponibles`
       });
     } catch (error: any) {
       toast({
@@ -37,17 +35,10 @@ export const EventbriteTab = () => {
     <div className="space-y-6">
       <Card className="shadow-sm border-none bg-admin-card">
         <CardHeader>
-          <CardTitle className="text-foreground">Eventbrite</CardTitle>
+          <CardTitle className="text-foreground">Places</CardTitle>
           <CardDescription>Vérifiez le stock de billets disponibles</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {eventId && (
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span className="font-medium">Event ID:</span>
-              <code className="px-2 py-1 bg-muted rounded">{eventId}</code>
-            </div>
-          )}
-
           <Button onClick={checkStock} disabled={isLoading} className="bg-admin-accent hover:bg-admin-accent/90">
             <RefreshCw className={`w-4 h-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
             Vérifier le stock

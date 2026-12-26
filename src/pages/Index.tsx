@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { dateLisible } from "@/lib/evenement";
 import { supabase } from "@/integrations/supabase/client";
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { ImageGallery } from "@/components/ImageGallery";
@@ -22,8 +23,8 @@ const Index = () => {
   const [ticketsLeft, setTicketsLeft] = useState<number | null>(null);
   const [settings, setSettings] = useState({
     title: "Réserve ta place",
-    subtitle: "Événement exclusif — 18 octobre 2025 à 20h. Prix : 25 000 FCFA.",
-    event_date: "2025-10-18T20:00:00Z",
+    subtitle: "Événement de démonstration. Prix : 25 000 FCFA.",
+    event_date: "2027-06-26T20:00:00Z",
     price_text: "25 000 FCFA",
     hero_image: heroImage
   });
@@ -31,13 +32,9 @@ const Index = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // Fetch tickets left (force refresh to bypass cache)
-        const { data: ticketsData, error: ticketsError } = await supabase.functions.invoke('tickets-left', {
-          body: { forceRefresh: true }
-        });
-        if (!ticketsError && ticketsData?.left !== undefined) {
-          setTicketsLeft(ticketsData.left);
-        }
+        // Places restantes
+        const { data: places } = await supabase.rpc("places_restantes");
+        if (places !== null) setTicketsLeft(places);
 
         // Fetch settings
         const { data: settingsData, error: settingsError } = await supabase
@@ -65,12 +62,8 @@ const Index = () => {
     
     // Refresh tickets count every 30 seconds to show real-time updates
     const interval = setInterval(() => {
-      supabase.functions.invoke('tickets-left', {
-        body: { forceRefresh: true }
-      }).then(({ data, error }) => {
-        if (!error && data?.left !== undefined) {
-          setTicketsLeft(data.left);
-        }
+      supabase.rpc("places_restantes").then(({ data }) => {
+        if (data !== null) setTicketsLeft(data);
       });
     }, 30000);
 
@@ -125,7 +118,7 @@ const Index = () => {
             )}
 
             <p className="text-sm opacity-75 mt-4">
-              Sans spam. Annulation en un clic.
+              Sans spam. Billet immédiat avec son code.
             </p>
 
             <p className="text-sm opacity-75">
@@ -173,7 +166,7 @@ const Index = () => {
       </section>
 
       {/* FAQ / Event Details */}
-      <FAQ />
+      <FAQ quand={dateLisible(settings.event_date)} />
 
       {/* Contact & Support */}
       <ContactSupport />
@@ -185,10 +178,10 @@ const Index = () => {
       <footer className="py-8 border-t border-border/50 bg-card/20">
         <div className="container mx-auto px-4">
           <p className="text-center text-sm opacity-75">
-            © 2025 • Prix : {settings.price_text} • Contact : 05 64 94 58 06
+            Site de démonstration • Prix : {settings.price_text} • Contact : 05 64 94 58 06
           </p>
           <p className="text-center text-xs opacity-60 mt-2">
-            Paiement sécurisé via Eventbrite
+            Paiement sur place, à l'entrée
           </p>
         </div>
       </footer>

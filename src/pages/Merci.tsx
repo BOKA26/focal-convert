@@ -6,6 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2 } from "lucide-react";
 import { DownloadReceiptButton } from "@/components/DownloadReceiptButton";
+import { dateLisible } from "@/lib/evenement";
 import { normalizePhoneCI } from "@/lib/phoneUtils";
 
 export default function Merci() {
@@ -14,6 +15,7 @@ export default function Merci() {
   const ticketCode = searchParams.get("code");
   const [registration, setRegistration] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [quand, setQuand] = useState("");
   const { toast } = useToast();
 
   useEffect(() => {
@@ -24,24 +26,13 @@ export default function Merci() {
       }
 
       try {
-        if (ticketCode) {
-          const { data, error } = await supabase.functions.invoke("get-registration", {
-            body: {
-              registration_id: parseInt(registrationId),
-              ticket_code: ticketCode,
-            },
-          });
-          if (error) throw error;
-          setRegistration(data);
-        } else {
-          const { data, error } = await supabase
-            .from("registrations")
-            .select("*")
-            .eq("id", parseInt(registrationId))
-            .maybeSingle();
-          if (error) throw error;
-          if (data) setRegistration(data);
-        }
+        const [billet, reglages] = await Promise.all([
+          supabase.rpc("ma_reservation", { p_id: parseInt(registrationId), p_code: ticketCode ?? "" }),
+          supabase.from("settings").select("event_date").order("id", { ascending: false }).limit(1).maybeSingle(),
+        ]);
+        if (billet.error) throw billet.error;
+        setRegistration(billet.data);
+        setQuand(dateLisible(reglages.data?.event_date));
       } catch (error) {
         console.error("Error fetching registration:", error);
         toast({
@@ -114,13 +105,13 @@ export default function Merci() {
               Bonjour {registration.name} 👋
             </p>
             <p className="text-muted-foreground text-sm sm:text-base">
-              Votre billet a été envoyé sur WhatsApp au <strong>{registration.phone}</strong>
+              {registration.quantity} place(s) réservée(s) au <strong>{registration.phone}</strong>. Téléchargez votre billet ou gardez le code ci-dessus.
             </p>
           </div>
 
           <div className="bg-muted/50 rounded-lg p-3 sm:p-4 space-y-1.5 sm:space-y-2">
             <p className="font-medium text-sm sm:text-base">📅 Détails de l'événement</p>
-            <p className="text-xs sm:text-sm text-muted-foreground">Date : 18/10/2025 à 20h</p>
+            <p className="text-xs sm:text-sm text-muted-foreground">Date : {quand}</p>
             <p className="text-xs sm:text-sm text-muted-foreground">Lieu : Abidjan</p>
             <p className="text-xs sm:text-sm text-muted-foreground">🔗 Replay disponible 48h</p>
           </div>
@@ -130,7 +121,7 @@ export default function Merci() {
             ticketCode={registration.ticket_code}
             phoneE164={normalizePhoneCI(registration.phone)}
             eventTitle="Événement exclusif — Entrepreneurs CI"
-            eventWhen="Samedi 18/10/2025 — 20h (Afrique/Abidjan)"
+            eventWhen={`${quand} (heure d'Abidjan)`}
             eventWhere="Abidjan"
             replayInfo="Rediffusion disponible 48h"
           />

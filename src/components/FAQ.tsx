@@ -1,11 +1,11 @@
 import { Calendar, MapPin, Users, Video } from "lucide-react";
 
-export const FAQ = () => {
+export const FAQ = ({ quand }: { quand: string }) => {
   const details = [
     {
       icon: Calendar,
       label: "Quand",
-      value: "Samedi 18 octobre 2025 — 20h (Africa/Abidjan)"
+      value: `${quand} (heure d'Abidjan)`
     },
     {
       icon: MapPin,

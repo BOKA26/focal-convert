@@ -4,8 +4,8 @@ import { Button } from "@/components/ui/button";
 import { ContentTab } from "@/components/admin/ContentTab";
 import { RegistrationsTab } from "@/components/admin/RegistrationsTab";
 import { EmailTab } from "@/components/admin/EmailTab";
-import { EventbriteTab } from "@/components/admin/EventbriteTab";
-import { adminLogout } from "@/lib/adminApi";
+import { PlacesTab } from "@/components/admin/PlacesTab";
+import { adminLogout, estAdmin } from "@/lib/adminApi";
 import { LogOut, Settings, Users, Mail, Ticket, LayoutDashboard } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -13,16 +13,14 @@ export default function AdminDashboard() {
   const navigate = useNavigate();
   const location = useLocation();
   const [activeTab, setActiveTab] = useState("content");
+  const [pret, setPret] = useState(false);
 
   useEffect(() => {
-    const token = localStorage.getItem('adminToken');
-    if (!token) {
-      navigate("/admin");
-    }
+    estAdmin().then((ok) => (ok ? setPret(true) : navigate("/admin")));
   }, [navigate]);
 
-  const handleLogout = () => {
-    adminLogout();
+  const handleLogout = async () => {
+    await adminLogout();
     navigate("/admin");
   };
 
@@ -30,13 +28,15 @@ export default function AdminDashboard() {
     { id: "content", label: "Contenu", icon: Settings },
     { id: "registrations", label: "Inscriptions", icon: Users },
     { id: "email", label: "Email", icon: Mail },
-    { id: "eventbrite", label: "Eventbrite", icon: Ticket },
+    { id: "places", label: "Places", icon: Ticket },
   ];
 
+  if (!pret) return <div className="min-h-screen flex items-center justify-center bg-admin-bg">Vérification de l'accès…</div>;
+
   return (
-    <div className="min-h-screen flex bg-admin-bg">
+    <div className="min-h-screen flex flex-col md:flex-row bg-admin-bg">
       {/* Sidebar */}
-      <aside className="w-64 bg-sidebar border-r border-sidebar-border flex flex-col">
+      <aside className="w-full md:w-64 bg-sidebar border-r border-sidebar-border flex flex-col">
         <div className="p-6 border-b border-sidebar-border">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-admin-accent flex items-center justify-center">
@@ -49,7 +49,7 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        <nav className="flex-1 p-4 space-y-2">
+        <nav className="flex-1 p-4 grid grid-cols-2 gap-2 md:block md:space-y-2">
           {navItems.map((item) => (
             <button
               key={item.id}
@@ -82,18 +82,18 @@ export default function AdminDashboard() {
       {/* Main Content */}
       <main className="flex-1 overflow-auto">
         <header className="bg-white border-b border-border sticky top-0 z-10">
-          <div className="px-8 py-6">
+          <div className="px-4 md:px-8 py-6">
             <h1 className="text-3xl font-bold text-foreground">
               {navItems.find(item => item.id === activeTab)?.label}
             </h1>
           </div>
         </header>
 
-        <div className="p-8">
+        <div className="p-4 md:p-8">
           {activeTab === "content" && <ContentTab />}
           {activeTab === "registrations" && <RegistrationsTab />}
           {activeTab === "email" && <EmailTab />}
-          {activeTab === "eventbrite" && <EventbriteTab />}
+          {activeTab === "places" && <PlacesTab />}
         </div>
       </main>
     </div>

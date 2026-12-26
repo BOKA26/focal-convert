@@ -34,16 +34,18 @@ export const RegistrationsTab = () => {
   }, []);
 
   const exportCSV = () => {
-    const headers = ['Nom', 'Email', 'Téléphone', 'Date'];
+    const headers = ['Nom', 'Email', 'Téléphone', 'Places', 'Code du billet', 'Date'];
     const rows = registrations.map(r => [
       r.name || '',
       r.email || '',
       r.phone || '',
+      r.quantity,
+      r.ticket_code,
       new Date(r.created_at).toLocaleString('fr-FR')
     ]);
 
     const csvContent = [headers, ...rows]
-      .map(row => row.map(cell => `"${cell}"`).join(','))
+      .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""').replace(/^[=+\-@]/, "'$&")}"`).join(','))
       .join('\n');
 
     const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -87,13 +89,15 @@ export const RegistrationsTab = () => {
                   <TableHead>Nom</TableHead>
                   <TableHead>Email</TableHead>
                   <TableHead>Téléphone</TableHead>
+                  <TableHead>Places</TableHead>
+                  <TableHead>Code</TableHead>
                   <TableHead>Date d'inscription</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {registrations.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
+                    <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
                       Aucune inscription pour le moment
                     </TableCell>
                   </TableRow>
@@ -103,6 +107,8 @@ export const RegistrationsTab = () => {
                       <TableCell className="font-medium">{reg.name}</TableCell>
                       <TableCell>{reg.email}</TableCell>
                       <TableCell>{reg.phone}</TableCell>
+                      <TableCell>{reg.quantity}</TableCell>
+                      <TableCell className="font-mono">{reg.ticket_code}</TableCell>
                       <TableCell>{new Date(reg.created_at).toLocaleString('fr-FR')}</TableCell>
                     </TableRow>
                   ))

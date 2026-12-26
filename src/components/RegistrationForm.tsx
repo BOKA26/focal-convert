@@ -101,29 +101,26 @@ export const RegistrationForm = ({ onSuccess, variant = "footer" }: Registration
       // Sanitize UTM parameters before storing
       const safeUtmParams = sanitizeUtmParams(window.location.search);
 
-      const { data, error } = await supabase.functions.invoke("register-attendee", {
-        body: {
-          name: validationResult.data.name,
-          email: validationResult.data.email,
-          phone: normalizedPhone,
-          quantity: formData.quantity,
-          consent: validationResult.data.consent,
-          utm_params: safeUtmParams,
-        },
+      const { data: brut, error } = await supabase.rpc("inscrire", {
+        p_name: validationResult.data.name,
+        p_email: validationResult.data.email,
+        p_phone: normalizedPhone,
+        p_quantity: formData.quantity,
+        p_consent: validationResult.data.consent,
+        p_utm: safeUtmParams || undefined,
       });
+      const data = brut as { registration_id?: number; ticket_code?: string; error?: string; message?: string } | null;
 
-      if (error) {
-        const isDuplicate = data?.error === 'DUPLICATE_REGISTRATION' || /409|duplicate/i.test(String(error?.message || ''));
-        if (isDuplicate) {
+      if (error || !data || data.error) {
+        if (data?.error) {
           toast({
-            title: 'Inscription déjà existante',
-            description: data?.message || 'Une inscription existe déjà avec cet email ou téléphone.',
-            variant: 'destructive',
+            title: data.error === "DUPLICATE_REGISTRATION" ? "Inscription déjà existante" : "Inscription impossible",
+            description: data.message,
+            variant: "destructive",
           });
-          setIsSubmitting(false);
           return;
         }
-        console.error('Registration invoke error:', error, data);
+        console.error("Inscription :", error);
         toast({
           title: "Inscription indisponible",
           description: "Une erreur est survenue. Réessayez dans un instant.",
@@ -135,8 +132,8 @@ export const RegistrationForm = ({ onSuccess, variant = "footer" }: Registration
 
       // Show success and redirect to thank you page
       toast({
-        title: "Billet envoyé sur WhatsApp ✅",
-        description: "Vérifiez votre WhatsApp pour votre billet",
+        title: "Inscription confirmée ✅",
+        description: "Voici votre billet",
       });
 
       setFormData({ name: "", email: "", phone: "", quantity: 1, consent: false });

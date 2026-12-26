@@ -9,6 +9,7 @@ import { adminLogin } from "@/lib/adminApi";
 import { Lock } from "lucide-react";
 
 export const AdminLogin = () => {
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
@@ -19,7 +20,7 @@ export const AdminLogin = () => {
     setIsLoading(true);
 
     try {
-      await adminLogin(password);
+      await adminLogin(email.trim(), password);
       toast({
         title: "Connexion réussie",
         description: "Bienvenue dans l'administration"
@@ -51,13 +52,28 @@ export const AdminLogin = () => {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
+              <Label htmlFor="email" className="text-foreground">E-mail</Label>
+              <Input
+                id="email"
+                type="email"
+                autoComplete="username"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="votre@email.com"
+                disabled={isLoading}
+                required
+                className="h-12"
+              />
+            </div>
+            <div className="space-y-2">
               <Label htmlFor="password" className="text-foreground">Mot de passe</Label>
               <Input
                 id="password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Entrez le mot de passe admin"
+                autoComplete="current-password"
+                placeholder="Votre mot de passe"
                 disabled={isLoading}
                 required
                 className="h-12"

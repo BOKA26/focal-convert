@@ -1,70 +1,53 @@
 import { supabase } from "@/integrations/supabase/client";
 
-const getAuthHeader = () => {
-  const token = localStorage.getItem('adminToken');
-  return token ? { Authorization: `Bearer ${token}` } : {};
+/** Connecté ET inscrit comme administrateur de ce site. */
+export const estAdmin = async () => {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) return false;
+  const { data } = await supabase.rpc("est_admin");
+  return data === true;
 };
 
-export const adminLogin = async (password: string) => {
-  const { data, error } = await supabase.functions.invoke('admin-login', {
-    body: { password }
-  });
-  
-  if (error) throw error;
-  if (data.token) {
-    localStorage.setItem('adminToken', data.token);
+export const adminLogin = async (email: string, password: string) => {
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) throw new Error("E-mail ou mot de passe incorrect");
+  if (!(await estAdmin())) {
+    await supabase.auth.signOut();
+    throw new Error("Ce compte n'a pas accès à l'administration");
   }
-  return data;
 };
 
-export const adminLogout = () => {
-  localStorage.removeItem('adminToken');
-};
+export const adminLogout = () => supabase.auth.signOut();
 
 export const getSettings = async () => {
-  const { data, error } = await supabase.functions.invoke('admin-settings-get', {
-    headers: getAuthHeader()
-  });
-  
+  const { data, error } = await supabase.from("settings").select("*").order("id", { ascending: false }).limit(1).single();
   if (error) throw error;
   return data;
 };
 
-export const updateSettings = async (settings: any) => {
-  const { data, error } = await supabase.functions.invoke('admin-settings-update', {
-    body: settings,
-    headers: getAuthHeader()
-  });
-  
+export const updateSettings = async (champs: { title: string; subtitle: string; event_date: string | null; price_text: string; hero_image: string; hero_video: string; places: number }) => {
+  const { id } = await getSettings();
+  const { data, error } = await supabase
+    .from("settings")
+    .update({ ...champs, hero_image: champs.hero_image || null, hero_video: champs.hero_video || null, updated_at: new Date().toISOString() })
+    .eq("id", id)
+    .select("id");
   if (error) throw error;
-  return data;
+  if (!data?.length) throw new Error("Modification refusée : reconnectez-vous.");
 };
 
 export const getRegistrations = async (limit = 50, offset = 0) => {
-  const { data, error } = await supabase.functions.invoke('admin-registrations', {
-    headers: getAuthHeader(),
-    body: { limit, offset }
-  });
-  
+  const { data, count, error } = await supabase
+    .from("registrations")
+    .select("*", { count: "exact" })
+    .order("created_at", { ascending: false })
+    .range(offset, offset + limit - 1);
   if (error) throw error;
-  return data;
+  return { registrations: data, total: count ?? 0 };
 };
 
-export const sendEmail = async (to: string, subject: string, html: string) => {
-  const { data, error } = await supabase.functions.invoke('admin-email-send', {
-    body: { to, subject, html },
-    headers: getAuthHeader()
-  });
-  
-  if (error) throw error;
-  return data;
-};
-
-export const getEventbriteTicketsLeft = async () => {
-  const { data, error } = await supabase.functions.invoke('admin-eventbrite', {
-    headers: getAuthHeader()
-  });
-  
+export const getPlacesRestantes = async () => {
+  const { data, error } = await supabase.rpc("places_restantes");
   if (error) throw error;
   return data;
 };

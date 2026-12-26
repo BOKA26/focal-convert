@@ -20,7 +20,7 @@ export const DownloadReceiptButton = ({
   ticketCode,
   phoneE164,
   eventTitle = "Événement exclusif — Entrepreneurs CI",
-  eventWhen = "Samedi 18/10/2025 — 20h (Afrique/Abidjan)",
+  eventWhen = "Date à confirmer",
   eventWhere = "En ligne",
   replayInfo = "Rediffusion disponible 48h",
   disabled = false,

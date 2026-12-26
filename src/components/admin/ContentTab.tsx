@@ -20,6 +20,7 @@ export const ContentTab = () => {
     price_text: "",
     hero_image: "",
     hero_video: "",
+    places: "100",
   });
 
   const loadSettings = async () => {
@@ -29,10 +30,11 @@ export const ContentTab = () => {
       setFormData({
         title: data.title || "",
         subtitle: data.subtitle || "",
-        event_date: data.event_date?.split('T')[0] || "",
+        event_date: data.event_date?.slice(0, 16) || "",
         price_text: data.price_text || "",
         hero_image: data.hero_image || "",
         hero_video: data.hero_video || "",
+        places: String(data.places),
       });
     } catch (error: any) {
       toast({
@@ -54,8 +56,9 @@ export const ContentTab = () => {
     try {
       await updateSettings({
         ...formData,
-        event_date: formData.event_date ? new Date(formData.event_date).toISOString() : null,
-        colors: null // Will be handled in Design tab
+        // Abidjan est à l'heure universelle
+        event_date: formData.event_date ? `${formData.event_date}:00Z` : null,
+        places: Math.max(0, parseInt(formData.places) || 0),
       });
       toast({
         title: "Enregistré",
@@ -109,10 +112,10 @@ export const ContentTab = () => {
 
           <div className="grid md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="event_date">Date de l'événement</Label>
+              <Label htmlFor="event_date">Date et heure (Abidjan)</Label>
               <Input
                 id="event_date"
-                type="date"
+                type="datetime-local"
                 value={formData.event_date}
                 onChange={(e) => setFormData({ ...formData, event_date: e.target.value })}
               />
@@ -127,6 +130,17 @@ export const ContentTab = () => {
                 placeholder="25 000 FCFA"
               />
             </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="places">Nombre de places</Label>
+            <Input
+              id="places"
+              type="number"
+              min="0"
+              value={formData.places}
+              onChange={(e) => setFormData({ ...formData, places: e.target.value })}
+            />
           </div>
 
           <div className="space-y-2">
