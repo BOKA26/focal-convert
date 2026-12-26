@@ -5,9 +5,9 @@ export const normalizePhoneCI = (phone: string): string => {
   // Remove all spaces, dashes, dots, parentheses
   let cleaned = phone.replace(/[\s\-\.\(\)]/g, '');
   
-  // If starts with 0, replace with +225
+  // Depuis 2021, les numéros ivoiriens ont 10 chiffres et gardent leur 0
   if (cleaned.startsWith('0')) {
-    return '+225' + cleaned.substring(1);
+    return '+225' + cleaned;
   }
   
   // If starts with 225, add +
